@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>はたらく経済学 ｜ Stage 3 分業と交換</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  background: #eef2f7;
+  color: #2d3748;
+}
+.container { max-width: 980px; margin: 0 auto; padding: 16px; }
+
+header {
+  background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+  color: white;
+  padding: 16px 22px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+header .icon { font-size: 2em; }
+header h1 { font-size: 1.3em; font-weight: bold; }
+header p  { font-size: 0.82em; opacity: 0.85; margin-top: 3px; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.stage-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.stage-badge {
+  background: #2b6cb0; color: white;
+  padding: 5px 14px; border-radius: 20px;
+  font-size: 0.88em; font-weight: bold;
+}
+.stage-title { font-size: 1.25em; font-weight: bold; color: #1a365d; }
+
+.scenario-box {
+  background: #ebf8ff; border-left: 4px solid #3182ce;
+  padding: 13px 16px; border-radius: 0 6px 6px 0;
+  margin-bottom: 14px; font-size: 0.9em; line-height: 1.7;
+}
+
+/* 生産性テーブル */
+.prod-table-wrap {
+  background: #fff; border-radius: 8px; padding: 14px 18px;
+  margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.prod-table-wrap h3 {
+  font-size: 0.9em; color: #4a5568; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.prod-table {
+  width: 100%; border-collapse: collapse; font-size: 0.88em;
+}
+.prod-table th {
+  background: #ebf8ff; padding: 7px 12px;
+  border: 1px solid #bee3f8; text-align: center;
+}
+.prod-table td {
+  padding: 7px 12px; border: 1px solid #e2e8f0; text-align: center;
+}
+.prod-table .senpai { background: #ebf8ff; font-weight: bold; color: #2b6cb0; }
+.prod-table .kohai  { background: #faf5ff; font-weight: bold; color: #6b46c1; }
+.prod-table .opp td { background: #f7fafc; font-size: 0.85em; color: #718096; }
+
+/* ゲームエリア */
+.game-area {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 14px;
+  align-items: start;
+}
+canvas {
+  border: 1px solid #cbd5e0; border-radius: 8px;
+  background: white; display: block; width: 100%;
+}
+
+.controls {
+  background: white; border-radius: 10px; padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+.ctrl-title {
+  font-size: 0.88em; font-weight: bold; color: #4a5568;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px; margin-bottom: 12px;
+}
+
+/* スライダー */
+.slider-block { margin-bottom: 16px; }
+.slider-header {
+  display: flex; justify-content: space-between;
+  font-size: 0.88em; font-weight: bold; margin-bottom: 5px;
+}
+input[type=range] { width: 100%; height: 6px; cursor: pointer; }
+input[type=range].blue   { accent-color: #3182ce; }
+input[type=range].purple { accent-color: #805ad5; }
+.slider-hint { font-size: 0.78em; color: #718096; margin-top: 4px;
+  background: #f7fafc; padding: 3px 8px; border-radius: 4px; }
+.slider-instruction {
+  background: linear-gradient(135deg, #fefcbf, #fef3c7);
+  border: 2px solid #f6ad55;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 1.0em;
+  font-weight: bold;
+  color: #744210;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.nav-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.btn-home { background: #e2e8f0; color: #4a5568; }
+.btn-home:hover { background: #cbd5e0; }
+
+/* 時間配分バー */
+.alloc-bar-wrap { margin: 5px 0 10px; }
+.alloc-bar {
+  display: flex; height: 18px; border-radius: 4px;
+  overflow: hidden; border: 1px solid #e2e8f0;
+}
+.alloc-sales {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7em; font-weight: bold; color: white;
+  transition: width 0.15s;
+}
+.alloc-docs {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7em; font-weight: bold; color: white;
+  transition: width 0.15s;
+}
+
+/* 出力サマリー */
+.output-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px; margin-bottom: 12px;
+}
+.output-cell {
+  background: #f7fafc; border: 1px solid #e2e8f0;
+  border-radius: 6px; padding: 8px 10px; text-align: center;
+}
+.output-cell .ok { font-size: 0.72em; color: #718096; margin-bottom: 2px; }
+.output-cell .ov { font-size: 1.15em; font-weight: bold; }
+.output-cell.sales .ov { color: #2b6cb0; }
+.output-cell.docs  .ov { color: #6b46c1; }
+.output-cell.total { grid-column: span 2; background: #f0fff4; border-color: #c6f6d5; }
+.output-cell.total .ov { color: #276749; font-size: 1.3em; }
+
+.score-bar-wrap {
+  background: #e2e8f0; border-radius: 4px; height: 8px; margin: 6px 0; overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, #fc8181 0%, #f6ad55 50%, #68d391 100%);
+  border-radius: 4px; transition: width 0.22s ease;
+}
+.score-pct { font-size: 0.78em; color: #718096; text-align: center; }
+
+.btn {
+  display: block; width: 100%; padding: 10px; border: none;
+  border-radius: 7px; font-size: 0.92em; font-weight: bold;
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-success { background: #38a169; color: white; }
+.btn-success:hover { background: #2f855a; }
+.btn-success:disabled { background: #9ae6b4; cursor: default; }
+.btn-nav { background: #4a5568; color: white; margin-top: 10px; }
+.btn-nav:hover { background: #2d3748; }
+
+/* 解説パネル */
+.result-panel {
+  display: none; background: white; border-radius: 10px;
+  padding: 20px; margin-top: 14px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  border-top: 3px solid #38a169;
+}
+.result-panel.show { display: block; }
+.result-panel > h3 { font-size: 1.0em; color: #1a365d; margin-bottom: 12px; }
+
+.grade-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.grade-badge { font-size: 1.4em; }
+.score-text  { font-size: 0.9em; color: #4a5568; }
+.score-num   { font-size: 1.2em; font-weight: bold; color: #2b6cb0; }
+
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 0.85em; margin: 10px 0; }
+.cmp-table th {
+  background: #ebf8ff; padding: 7px 10px;
+  border: 1px solid #bee3f8; text-align: center;
+}
+.cmp-table td { padding: 7px 10px; border: 1px solid #e2e8f0; text-align: center; }
+.cmp-table .opt   { background: #f0fff4; font-weight: bold; color: #276749; }
+.cmp-table .yours { font-weight: bold; }
+
+.math-box {
+  background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 12px 14px; font-family: 'Courier New', monospace;
+  font-size: 0.87em; line-height: 1.8; margin: 10px 0; color: #2d3748;
+}
+.hint-box {
+  background: #fffbeb; border: 1px solid #f6e05e; border-radius: 6px;
+  padding: 11px 13px; font-size: 0.87em; line-height: 1.65;
+  margin: 10px 0; color: #744210;
+}
+.insight-box {
+  background: #faf5ff; border: 1px solid #d6bcfa; border-radius: 6px;
+  padding: 11px 13px; font-size: 0.87em; line-height: 1.65;
+  margin: 10px 0; color: #44337a;
+}
+
+/* 生産可能フロンティア解説 */
+.ppf-section { margin-top: 18px; padding-top: 14px; border-top: 2px dashed #e2e8f0; }
+.ppf-section h4 { font-size: 1.0em; color: #2b6cb0; margin-bottom: 10px; }
+
+/* 最終画面 */
+.final-screen {
+  text-align: center; padding: 30px 20px; background: white;
+  border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.final-screen h2 { font-size: 1.4em; color: #1a365d; margin-bottom: 4px; }
+.score-circle {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; margin: 20px auto;
+  box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+}
+.score-circle .num  { font-size: 2.2em; font-weight: bold; line-height: 1; }
+.score-circle .unit { font-size: 0.75em; opacity: 0.85; }
+.final-msg { font-size: 1.05em; margin-bottom: 20px; }
+.tb-note {
+  background: #ebf8ff; border-radius: 8px; padding: 12px 16px;
+  font-size: 0.85em; color: #2c5282; max-width: 480px; margin: 0 auto 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="icon">📖</div>
+    <div>
+      <h1>はたらく経済学　〜ゲームで学ぶ労働経済学〜</h1>
+      <p>「解くことで学ぶ はじめての労働経済学」サポートゲーム　｜　Stage 3：分業と交換</p>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- メインゲーム -->
+  <!-- ============================================================ -->
+  <div class="screen active" id="screen-main">
+
+    <div class="stage-header">
+      <span class="stage-badge">Stage 3</span>
+      <span class="stage-title">分業と交換</span>
+    </div>
+
+    <div class="scenario-box">
+      🏢 新入社員として後輩が入ってきました。「何か手伝わせてください」と言っています。<br>
+      <strong>営業訪問も書類作成も、自分がやった方が速い</strong>のに、後輩に任せる意味はあるのでしょうか？<br>
+      2人の<strong>時間配分</strong>を決めて、今日8時間でこなせる仕事の合計件数を最大にしてみよう！
+    </div>
+
+    <!-- 生産性テーブル -->
+    <div class="prod-table-wrap">
+      <h3>⚡ 生産性の比較（1時間あたりの処理件数）</h3>
+      <table class="prod-table">
+        <tr>
+          <th></th>
+          <th>営業訪問（件/時間）</th>
+          <th>書類作成（件/時間）</th>
+        </tr>
+        <tr>
+          <td><strong>先輩（あなた）</strong></td>
+          <td class="senpai">6</td>
+          <td class="senpai">4</td>
+        </tr>
+        <tr>
+          <td><strong>後輩</strong></td>
+          <td class="kohai">2</td>
+          <td class="kohai">3</td>
+        </tr>
+        <tr class="opp">
+          <td colspan="3" style="font-size:0.83em; text-align:left; padding:6px 12px;">
+            ※ 先輩は営業・書類の両方で後輩より速い（<strong>絶対優位</strong>）。
+            しかし<strong>機会費用</strong>を考えると…？
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="game-area">
+      <canvas id="cv-main" width="580" height="420"></canvas>
+
+      <div class="controls">
+        <div class="ctrl-title">🎮 時間配分を決めよう（各人 8時間）</div>
+
+        <div class="slider-instruction">
+          👆 2本のスライダーを動かして<br>チームの合計件数を最大にしよう！
+        </div>
+
+        <!-- 先輩スライダー -->
+        <div class="slider-block">
+          <div class="slider-header">
+            <span style="color:#2b6cb0;">👔 先輩の営業時間</span>
+            <span style="color:#2b6cb0; font-size:1.05em;" id="s1-lbl">0 時間</span>
+          </div>
+          <input type="range" class="blue" id="sl-s1" min="0" max="8" value="0"
+                 oninput="updateGame()">
+          <div class="alloc-bar-wrap">
+            <div class="alloc-bar" id="bar-s1">
+              <div class="alloc-sales" id="bar-s1-sales"
+                   style="background:#3182ce; width:0%">　</div>
+              <div class="alloc-docs" id="bar-s1-docs"
+                   style="background:#bee3f8; color:#2b6cb0; width:100%">書類 8h</div>
+            </div>
+          </div>
+          <div class="slider-hint">← 書類専念 ｜ 営業専念 →</div>
+        </div>
+
+        <!-- 後輩スライダー -->
+        <div class="slider-block">
+          <div class="slider-header">
+            <span style="color:#6b46c1;">🧑 後輩の営業時間</span>
+            <span style="color:#6b46c1; font-size:1.05em;" id="s2-lbl">0 時間</span>
+          </div>
+          <input type="range" class="purple" id="sl-s2" min="0" max="8" value="0"
+                 oninput="updateGame()">
+          <div class="alloc-bar-wrap">
+            <div class="alloc-bar" id="bar-s2">
+              <div class="alloc-sales" id="bar-s2-sales"
+                   style="background:#805ad5; width:0%">　</div>
+              <div class="alloc-docs" id="bar-s2-docs"
+                   style="background:#e9d8fd; color:#553c9a; width:100%">書類 8h</div>
+            </div>
+          </div>
+          <div class="slider-hint">← 書類専念 ｜ 営業専念 →</div>
+        </div>
+
+        <!-- 出力サマリー -->
+        <div class="output-grid">
+          <div class="output-cell sales">
+            <div class="ok">営業訪問 合計</div>
+            <div class="ov" id="out-sales">0 件</div>
+          </div>
+          <div class="output-cell docs">
+            <div class="ok">書類作成 合計</div>
+            <div class="ov" id="out-docs">56 件</div>
+          </div>
+          <div class="output-cell total">
+            <div class="ok">合計件数（スコア基準）</div>
+            <div class="ov" id="out-total">56 件</div>
+          </div>
+        </div>
+
+        <div class="score-bar-wrap">
+          <div class="score-bar-fill" id="score-fill" style="width:33%"></div>
+        </div>
+        <div class="score-pct" id="score-pct-lbl">スコア 33 %（合計56件）</div>
+
+        <button class="btn btn-success" id="btn-main" onclick="submitGame()" style="margin-top:10px;">
+          ✅ この分担で決定！
+        </button>
+      </div>
+    </div>
+
+    <!-- 解説パネル -->
+    <div class="result-panel" id="result-panel">
+      <h3>📝 Stage 3 結果 ＆ 解説</h3>
+      <div id="result-body"></div>
+      <button class="btn btn-nav" onclick="goFinal()">最終結果を見る →</button>
+    </div>
+
+  </div><!-- /screen-main -->
+
+  <!-- ============================================================ -->
+  <!-- 最終スコア -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-final">
+    <div class="final-screen">
+      <h2>🎉 Stage 3 クリア！</h2>
+      <p style="color:#718096; font-size:0.9em; margin-top:4px;">分業と交換・比較優位 修了</p>
+      <div class="score-circle">
+        <span class="num" id="final-num">0</span>
+        <span class="unit">点</span>
+      </div>
+      <p class="final-msg" id="final-msg"></p>
+      <div style="max-width:440px; margin:0 auto 20px;">
+        <table class="cmp-table">
+          <tr><th></th><th>あなたの分担</th><th class="opt">最適解</th></tr>
+          <tr><td>先輩の営業時間</td><td id="ft-s1">—</td><td class="opt">8 時間（全力営業）</td></tr>
+          <tr><td>後輩の営業時間</td><td id="ft-s2">—</td><td class="opt">0 時間（全力書類）</td></tr>
+          <tr><td>合計件数</td><td id="ft-tot">—</td><td class="opt">72 件</td></tr>
+        </table>
+      </div>
+      <div class="tb-note">
+        📚 詳しい解説は「解くことで学ぶ はじめての労働経済学」<br>
+        Question 3（分業と交換・比較優位）をご参照ください。
+      </div>
+      <button class="btn btn-success" style="max-width:280px; margin:0 auto;"
+              onclick="restart()">🔄 もう一度プレイする</button>
+      <div class="nav-row">
+        <a class="btn btn-home" href="index.html" style="text-decoration:none; padding:10px 20px; border-radius:8px; font-size:0.92em; font-weight:bold;">
+          🏠 目次へ戻る
+        </a>
+        <a class="btn btn-primary" href="20260305_労働経済学ゲームSt7.html" style="text-decoration:none; padding:10px 20px; border-radius:8px; font-size:0.92em; font-weight:bold;">
+          ▶ 次の問題へ（Stage 7：解雇リスクと貯蓄）
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+<script>
+// ============================================================
+// パラメータ
+// ============================================================
+const SS = 6;  // 先輩 営業（件/h）
+const SD = 4;  // 先輩 書類（件/h）
+const KS = 2;  // 後輩 営業（件/h）
+const KD = 3;  // 後輩 書類（件/h）
+const T  = 8;  // 利用可能時間（h）
+
+// 最適：先輩→全営業(8h)、後輩→全書類(8h)
+const OPT_SALES = SS * T;           // 48
+const OPT_DOCS  = KD * T;           // 24
+const OPT_TOTAL = OPT_SALES + OPT_DOCS;  // 72
+
+// 最悪：逆分業（先輩→全書類、後輩→全営業）
+const WORST_TOTAL = KS * T + SD * T;     // 16 + 32 = 48
+
+// ============================================================
+// 計算
+// ============================================================
+function calcOutput(h1, h2) {
+  const sales = SS * h1 + KS * h2;
+  const docs  = SD * (T - h1) + KD * (T - h2);
+  return { sales, docs, total: sales + docs };
+}
+
+function calcScore(total) {
+  return Math.max(0, Math.round(100 * (total - WORST_TOTAL) / (OPT_TOTAL - WORST_TOTAL)));
+}
+
+let h1 = 0, h2 = 0;  // 先輩/後輩の営業時間
+let submitted = false;
+
+// ============================================================
+// 更新
+// ============================================================
+function updateGame() {
+  h1 = parseInt(document.getElementById('sl-s1').value);
+  h2 = parseInt(document.getElementById('sl-s2').value);
+
+  const { sales, docs, total } = calcOutput(h1, h2);
+  const score = calcScore(total);
+  const pct   = score;
+
+  // ラベル
+  document.getElementById('s1-lbl').textContent = h1 + ' 時間';
+  document.getElementById('s2-lbl').textContent = h2 + ' 時間';
+
+  // 時間配分バー（先輩）
+  const s1p = Math.round(h1 / T * 100);
+  const s1d = 100 - s1p;
+  document.getElementById('bar-s1-sales').style.width = s1p + '%';
+  document.getElementById('bar-s1-sales').textContent = h1 > 0 ? `営業 ${h1}h` : '';
+  document.getElementById('bar-s1-docs').style.width  = s1d + '%';
+  document.getElementById('bar-s1-docs').textContent  = (T - h1) > 0 ? `書類 ${T - h1}h` : '';
+
+  // 時間配分バー（後輩）
+  const s2p = Math.round(h2 / T * 100);
+  const s2d = 100 - s2p;
+  document.getElementById('bar-s2-sales').style.width = s2p + '%';
+  document.getElementById('bar-s2-sales').textContent = h2 > 0 ? `営業 ${h2}h` : '';
+  document.getElementById('bar-s2-docs').style.width  = s2d + '%';
+  document.getElementById('bar-s2-docs').textContent  = (T - h2) > 0 ? `書類 ${T - h2}h` : '';
+
+  // アウトプット
+  document.getElementById('out-sales').textContent = sales + ' 件';
+  document.getElementById('out-docs').textContent  = docs  + ' 件';
+  document.getElementById('out-total').textContent = total + ' 件';
+
+  // スコアバー
+  document.getElementById('score-fill').style.width = pct + '%';
+  document.getElementById('score-pct-lbl').textContent = `スコア ${pct} %（合計${total}件）`;
+
+  drawPPF(h1, h2, false);
+}
+
+// ============================================================
+// 回答確定
+// ============================================================
+function saveProgress(key, score) {
+  const storageKey = 'laborecon_' + key;
+  const prev = JSON.parse(localStorage.getItem(storageKey) || 'null');
+  const data = {
+    latest: score,
+    best: prev ? Math.max(prev.best, score) : score,
+    cleared: score >= 70,
+    lastPlayed: new Date().toISOString()
+  };
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function submitGame() {
+  submitted = true;
+  const { sales, docs, total } = calcOutput(h1, h2);
+  const score = calcScore(total);
+  saveProgress('s3', score);
+  const diff1 = Math.abs(h1 - T);
+  const diff2 = Math.abs(h2 - 0);
+  const diffTotal = diff1 + diff2;
+
+  const grade = diffTotal === 0 ? '🏆 完璧！' :
+                diffTotal <= 2  ? '⭐ とても惜しい！' :
+                diffTotal <= 5  ? '👍 まあまあ！' : '💡 もう少し考えてみよう！';
+
+  const oc_senpai = (SD / SS).toFixed(2);
+  const oc_kohai  = (KD / KS).toFixed(2);
+
+  document.getElementById('result-body').innerHTML = `
+    <div class="grade-row">
+      <span class="grade-badge">${grade.split(' ')[0]}</span>
+      <span class="score-text">${grade.replace(/^[^\s]+\s/, '')}　スコア：</span>
+      <span class="score-num">${score} 点</span>
+    </div>
+
+    <table class="cmp-table">
+      <tr><th></th><th class="yours">あなたの分担</th><th class="opt">最適解</th></tr>
+      <tr>
+        <td>先輩の営業時間</td>
+        <td class="yours">${h1} 時間（書類 ${T-h1} 時間）</td>
+        <td class="opt">8 時間（全力営業）</td>
+      </tr>
+      <tr>
+        <td>後輩の営業時間</td>
+        <td class="yours">${h2} 時間（書類 ${T-h2} 時間）</td>
+        <td class="opt">0 時間（全力書類）</td>
+      </tr>
+      <tr>
+        <td>営業件数</td>
+        <td class="yours">${sales} 件</td>
+        <td class="opt">${OPT_SALES} 件</td>
+      </tr>
+      <tr>
+        <td>書類件数</td>
+        <td class="yours">${docs} 件</td>
+        <td class="opt">${OPT_DOCS} 件</td>
+      </tr>
+      <tr>
+        <td><strong>合計件数</strong></td>
+        <td class="yours"><strong>${total} 件</strong></td>
+        <td class="opt"><strong>${OPT_TOTAL} 件</strong></td>
+      </tr>
+    </table>
+
+    <div class="math-box">
+📐 機会費用（opportunity cost）の分析
+
+　営業1件を処理するために諦める書類件数：
+
+　　先輩：書類生産性 ÷ 営業生産性 = ${SD} ÷ ${SS} = ${oc_senpai} 件の書類
+　　後輩：書類生産性 ÷ 営業生産性 = ${KD} ÷ ${KS} = ${oc_kohai} 件の書類
+
+　　${oc_senpai} < ${oc_kohai} → 先輩の方が営業の機会費用が低い
+　　　　　→ 先輩は営業に比較優位を持つ
+　　　　　→ 後輩は書類作成に比較優位を持つ
+    </div>
+
+    <div class="hint-box">
+      💡 <strong>ポイント：比較優位と絶対優位の違い</strong><br>
+      先輩は営業も書類も後輩より速い（<strong>絶対優位</strong>）。<br>
+      しかし先輩が書類をやると、1時間あたり4件書類→ 6件の営業を「犠牲」にしている。<br>
+      一方、後輩が書類をやると、犠牲になる営業は2件だけ。<br>
+      だから書類は<strong>後輩に任せた方が「犠牲」が少ない</strong>（後輩の比較優位）。<br>
+      先輩は自分が得意な「コストが低い仕事（営業）」に集中すべきです。
+    </div>
+
+    <div class="ppf-section">
+      <h4>📊 生産可能フロンティア（PPF）で理解する比較優位</h4>
+      <canvas id="cv-result" width="700" height="320"></canvas>
+    </div>
+
+    <div class="insight-box" style="margin-top:12px;">
+      🌐 <strong>比較優位の法則（リカードモデル）</strong><br>
+      たとえ一方が両方の仕事で絶対優位を持っていても、
+      <strong>比較優位（機会費用が低い仕事）に特化して分業・交換</strong>することで
+      両者の合計生産量は最大化されます。<br>
+      これは国際貿易（比較優位を持つ財に特化して貿易する）とまったく同じ原理です。
+    </div>`;
+
+  drawPPF(h1, h2, true);
+  drawResultPPF(h1, h2);
+
+  document.getElementById('result-panel').classList.add('show');
+  document.getElementById('btn-main').disabled = true;
+  document.getElementById('btn-main').textContent = '✅ 回答済み';
+
+  document.getElementById('ft-s1').textContent  = h1 + ' 時間';
+  document.getElementById('ft-s2').textContent  = h2 + ' 時間';
+  document.getElementById('ft-tot').textContent = total + ' 件';
+  document.getElementById('final-num').textContent = score;
+  document.getElementById('final-msg').textContent =
+    score >= 90 ? '🏆 完璧！比較優位の原理を完全に理解しています！' :
+    score >= 70 ? '⭐ よくできました！もう一度挑戦して満点を目指そう。' :
+    score >= 50 ? '👍 まずまずです！機会費用の考え方を確認してみよう。' :
+                  '💡 解説を読んで、比較優位の考え方を学ぼう！';
+}
+
+// ============================================================
+// PPF 描画（メインゲーム）
+// ============================================================
+function drawPPF(h1, h2, showOpt) {
+  const cv  = document.getElementById('cv-main');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  // レイアウト
+  const ml = 68, mr = 18, mt = 22, mb = 58;
+  const pw = W - ml - mr;
+  const ph = H - mt - mb;
+  const MX = 70, MY = 60;  // 軸最大値
+
+  const tx = s => ml + s / MX * pw;
+  const ty = d => mt + ph - d / MY * ph;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // ---- グリッド ----
+  ctx.strokeStyle = '#f0f4f8'; ctx.lineWidth = 1;
+  for (let s = 0; s <= MX; s += 10) {
+    ctx.beginPath(); ctx.moveTo(tx(s), mt); ctx.lineTo(tx(s), mt + ph); ctx.stroke();
+  }
+  for (let d = 0; d <= MY; d += 10) {
+    ctx.beginPath(); ctx.moveTo(ml, ty(d)); ctx.lineTo(ml + pw, ty(d)); ctx.stroke();
+  }
+
+  // ---- 軸 ----
+  ctx.strokeStyle = '#2d3748'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph + 1); ctx.lineTo(ml + pw + 1, mt + ph + 1);
+  ctx.stroke();
+
+  ctx.fillStyle = '#4a5568'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  for (let s = 0; s <= MX; s += 10) ctx.fillText(s, tx(s), mt + ph + 16);
+  ctx.fillText('営業訪問（件）', ml + pw / 2, H - 5);
+
+  ctx.textAlign = 'right';
+  for (let d = 0; d <= MY; d += 10) ctx.fillText(d, ml - 4, ty(d) + 4);
+  ctx.save();
+  ctx.translate(13, mt + ph / 2);
+  ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+  ctx.fillText('書類作成（件）', 0, 0);
+  ctx.restore();
+
+  // ---- 個別 PPF（薄く）----
+  // 先輩 PPF: (0, 32) to (48, 0)
+  ctx.strokeStyle = 'rgba(49,130,206,0.25)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(0), ty(SD * T)); ctx.lineTo(tx(SS * T), ty(0));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(49,130,206,0.45)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('先輩PPF', tx(2), ty(SD * T) - 4);
+
+  // 後輩 PPF: (0, 24) to (16, 0)
+  ctx.strokeStyle = 'rgba(107,70,193,0.25)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(0), ty(KD * T)); ctx.lineTo(tx(KS * T), ty(0));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(107,70,193,0.45)'; ctx.font = '10px sans-serif';
+  ctx.fillText('後輩PPF', tx(KS * T + 1), ty(3));
+
+  // ---- 等総量線（iso-output lines: 営業+書類=k）----
+  // y = k - x  → slope -1
+  const isoLevels = [
+    { k: 48, col: 'rgba(229,62,62,0.25)',    lbl: '合計48件' },
+    { k: 56, col: 'rgba(237,137,54,0.30)',   lbl: '合計56件' },
+    { k: 60, col: 'rgba(214,158,46,0.30)',   lbl: '合計60件' },
+    { k: 64, col: 'rgba(104,211,145,0.40)',  lbl: '合計64件' },
+    { k: 72, col: 'rgba(38,161,105,0.55)',   lbl: '合計72件 ★' },
+  ];
+  isoLevels.forEach(({ k, col, lbl }) => {
+    const isOpt = k === 72;
+    ctx.strokeStyle = col; ctx.lineWidth = isOpt ? 2 : 1; ctx.setLineDash(isOpt ? [] : [5, 4]);
+    // x from 0 to MX, y = k - x clipped to [0, MY]
+    let x0 = Math.max(0, k - MY), y0 = Math.min(MY, k);
+    let x1 = Math.min(MX, k),    y1 = Math.max(0, k - MX);
+    ctx.beginPath(); ctx.moveTo(tx(x0), ty(y0)); ctx.lineTo(tx(x1), ty(y1)); ctx.stroke();
+    ctx.setLineDash([]);
+    // ラベル（右端付近）
+    const lx = Math.min(MX - 2, k);
+    const ly = Math.max(0, k - lx);
+    if (ly >= 0 && ly <= MY) {
+      ctx.fillStyle = col.replace('0.25', '0.85').replace('0.30', '0.85')
+                         .replace('0.40', '0.85').replace('0.55', '0.95');
+      ctx.font = isOpt ? 'bold 10px sans-serif' : '9px sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText(lbl, tx(lx) + 2, ty(ly) - 2);
+    }
+  });
+
+  // ---- 合成 PPF ----
+  //  Segment 1: (0, 56) → (48, 24)  [後輩が全書類のまま、先輩が営業に移動]
+  //  Segment 2: (48, 24) → (64, 0)  [先輩が全営業のまま、後輩が営業に移動]
+  ctx.strokeStyle = '#3182ce'; ctx.lineWidth = 3; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(tx(0), ty(SS * T + KS * 0 + (SD * T + KD * T) - SS * T));
+  // Actually (0, 56): h1=0,h2=0 → sales=0, docs=SD*T+KD*T=56
+  ctx.moveTo(tx(0), ty(56));
+  // Kink at (48, 24): h1=T, h2=0
+  ctx.lineTo(tx(48), ty(24));
+  // End at (64, 0): h1=T, h2=T
+  ctx.lineTo(tx(64), ty(0));
+  ctx.stroke();
+
+  // PPF label
+  ctx.fillStyle = '#2b6cb0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('合成PPF', tx(4), ty(53));
+
+  // ---- 折れ点アノテーション（最適点）----
+  // 小さい黒丸と参照線（常に表示）
+  ctx.strokeStyle = 'rgba(56,161,105,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(48), mt + ph); ctx.lineTo(tx(48), ty(24));
+  ctx.moveTo(ml, ty(24));      ctx.lineTo(tx(48), ty(24));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle = '#276749'; ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(tx(48), ty(24), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#276749'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('最適点 (48, 24)', tx(48) + 7, ty(24) - 5);
+  ctx.fillStyle = '#718096'; ctx.font = '9px sans-serif';
+  ctx.fillText('先輩→全営業, 後輩→全書類', tx(48) + 7, ty(24) + 7);
+
+  // ---- 現在点 ----
+  const { sales: cs, docs: cd } = calcOutput(h1, h2);
+  const scoreVal = calcScore(cs + cd);
+  // 点の色：スコアに応じて赤→黄→緑
+  const hue = Math.round(scoreVal * 1.2); // 0→0(赤), 100→120(緑)
+  const dotColor = `hsl(${hue}, 80%, 48%)`;
+
+  ctx.strokeStyle = dotColor; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(cs), mt + ph); ctx.lineTo(tx(cs), ty(cd));
+  ctx.moveTo(ml, ty(cd));      ctx.lineTo(tx(cs), ty(cd));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle = dotColor; ctx.strokeStyle = 'white'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(tx(cs), ty(cd), 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // 点ラベル
+  ctx.fillStyle = dotColor; ctx.font = 'bold 11px sans-serif';
+  const lx = cs < 50 ? tx(cs) + 10 : tx(cs) - 10;
+  ctx.textAlign = cs < 50 ? 'left' : 'right';
+  ctx.fillText(`(${cs}, ${cd})`, lx, ty(cd) - 8);
+  ctx.fillStyle = '#4a5568'; ctx.font = '10px sans-serif';
+  ctx.fillText(`合計${cs + cd}件`, lx, ty(cd) + 6);
+
+  // 最適点との矢印（未提出時）
+  if (!showOpt && (cs !== 48 || cd !== 24)) {
+    const dx = tx(48) - tx(cs);
+    const dy = ty(24) - ty(cd);
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len > 20) {
+      const nx = dx / len, ny = dy / len;
+      const ax = tx(cs) + nx * 20, ay = ty(cd) + ny * 20;
+      ctx.strokeStyle = 'rgba(56,161,105,0.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(tx(48) - nx * 10, ty(24) - ny * 10); ctx.stroke();
+      // 矢頭
+      const perpX = -ny, perpY = nx;
+      ctx.fillStyle = 'rgba(56,161,105,0.6)';
+      ctx.beginPath();
+      ctx.moveTo(tx(48) - nx * 10, ty(24) - ny * 10);
+      ctx.lineTo(tx(48) - nx * 18 + perpX * 5, ty(24) - ny * 18 + perpY * 5);
+      ctx.lineTo(tx(48) - nx * 18 - perpX * 5, ty(24) - ny * 18 - perpY * 5);
+      ctx.fill();
+    }
+  }
+
+  if (showOpt) {
+    ctx.fillStyle = '#38a169'; ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(tx(48), ty(24), 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#276749'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('★ 最適点！', tx(48) + 11, ty(24) - 4);
+  }
+}
+
+// ============================================================
+// 結果説明 PPF（大きめ）
+// ============================================================
+function drawResultPPF(playerH1, playerH2) {
+  const cv  = document.getElementById('cv-result');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  const ml = 65, mr = 25, mt = 20, mb = 50;
+  const pw = W - ml - mr;
+  const ph = H - mt - mb;
+  const MX = 70, MY = 60;
+
+  const tx = s => ml + s / MX * pw;
+  const ty = d => mt + ph - d / MY * ph;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // グリッド
+  ctx.strokeStyle = '#f0f4f8'; ctx.lineWidth = 1;
+  for (let s = 0; s <= MX; s += 10) {
+    ctx.beginPath(); ctx.moveTo(tx(s), mt); ctx.lineTo(tx(s), mt + ph); ctx.stroke();
+  }
+  for (let d = 0; d <= MY; d += 10) {
+    ctx.beginPath(); ctx.moveTo(ml, ty(d)); ctx.lineTo(ml + pw, ty(d)); ctx.stroke();
+  }
+
+  // 軸
+  ctx.strokeStyle = '#2d3748'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph + 1); ctx.lineTo(ml + pw + 1, mt + ph + 1);
+  ctx.stroke();
+
+  ctx.fillStyle = '#4a5568'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  for (let s = 0; s <= MX; s += 10) ctx.fillText(s, tx(s), mt + ph + 16);
+  ctx.fillText('営業訪問（件）', ml + pw / 2, H - 5);
+  ctx.textAlign = 'right';
+  for (let d = 0; d <= MY; d += 10) ctx.fillText(d, ml - 4, ty(d) + 4);
+  ctx.save();
+  ctx.translate(12, mt + ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.fillText('書類作成（件）', 0, 0);
+  ctx.restore();
+
+  // 先輩・後輩 個別 PPF
+  [{sx: SS, dx: SD, col:'rgba(49,130,206,0.4)', lbl:'先輩PPF'},
+   {sx: KS, dx: KD, col:'rgba(107,70,193,0.4)', lbl:'後輩PPF'}].forEach(({sx,dx,col,lbl},i) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(tx(0), ty(dx * T)); ctx.lineTo(tx(sx * T), ty(0)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col.replace('0.4', '0.7');
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(lbl, tx(i*3+1), ty(dx*T + (i?-3:3)));
+  });
+
+  // 合成 PPF（太く）
+  ctx.strokeStyle = '#3182ce'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(tx(0), ty(56)); ctx.lineTo(tx(48), ty(24)); ctx.lineTo(tx(64), ty(0));
+  ctx.stroke();
+  ctx.fillStyle = '#2b6cb0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('合成PPF', tx(5), ty(52));
+
+  // PPF の傾きラベル
+  ctx.fillStyle = '#3182ce'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('傾き = −2/3', tx(22), ty(45));
+  ctx.fillText('（先輩の機会費用）', tx(22), ty(41));
+  ctx.fillText('傾き = −3/2', tx(57), ty(12));
+  ctx.fillText('（後輩の機会費用）', tx(57), ty(8));
+
+  // 等総量線 k=72 (最適)
+  ctx.strokeStyle = 'rgba(38,161,105,0.7)'; ctx.lineWidth = 2; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(tx(12), ty(60)); ctx.lineTo(tx(70), ty(2));
+  ctx.stroke();
+  ctx.fillStyle = '#276749'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('最大合計 72件', tx(68), ty(5) - 4);
+
+  // プレイヤーの点
+  const {sales: ps, docs: pd} = calcOutput(playerH1, playerH2);
+  const playerTotal = ps + pd;
+  if (playerTotal !== OPT_TOTAL) {
+    // プレイヤーの等総量線
+    ctx.strokeStyle = 'rgba(229,62,62,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    let lx0 = Math.max(0, playerTotal - MY), ly0 = Math.min(MY, playerTotal);
+    let lx1 = Math.min(MX, playerTotal),    ly1 = Math.max(0, playerTotal - MX);
+    ctx.beginPath(); ctx.moveTo(tx(lx0), ty(ly0)); ctx.lineTo(tx(lx1), ty(ly1)); ctx.stroke();
+    ctx.setLineDash([]);
+    // プレイヤー点
+    ctx.fillStyle = '#e53e3e'; ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(tx(ps), ty(pd), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c53030'; ctx.font = 'bold 10px sans-serif';
+    const lxp = ps < 40 ? tx(ps) + 9 : tx(ps) - 9;
+    ctx.textAlign = ps < 40 ? 'left' : 'right';
+    ctx.fillText(`あなた (${ps}, ${pd}) 合計${playerTotal}件`, lxp, ty(pd) - 6);
+  }
+
+  // 最適点（折れ点）
+  ctx.fillStyle = '#38a169'; ctx.strokeStyle = 'white'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(tx(48), ty(24), 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#276749'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('★ 最適点 (48, 24)', tx(48) + 12, ty(24) - 5);
+  ctx.fillStyle = '#718096'; ctx.font = '10px sans-serif';
+  ctx.fillText('合計72件 ← PPFの折れ点', tx(48) + 12, ty(24) + 9);
+
+  // 「なぜここが最適？」矢印バナー
+  ctx.fillStyle = 'rgba(240,255,244,0.9)';
+  ctx.strokeStyle = '#c6f6d5'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(tx(30), ty(55), 140, 30, 6);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#276749'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('等総量線の傾き（−1）が', tx(30) + 70, ty(55) + 12);
+  ctx.fillText('PPFの折れ点で切り替わる！', tx(30) + 70, ty(55) + 24);
+}
+
+// ============================================================
+// ナビゲーション
+// ============================================================
+function goFinal() {
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-final').classList.add('active');
+}
+
+function restart() {
+  h1 = 0; h2 = 0; submitted = false;
+  document.getElementById('sl-s1').value = 0;
+  document.getElementById('sl-s2').value = 0;
+  document.getElementById('result-panel').classList.remove('show');
+  document.getElementById('btn-main').disabled = false;
+  document.getElementById('btn-main').textContent = '✅ この分担で決定！';
+  document.getElementById('screen-final').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+  updateGame();
+}
+
+// ============================================================
+// 初期描画
+// ============================================================
+updateGame();
+</script>
+</body>
+</html>

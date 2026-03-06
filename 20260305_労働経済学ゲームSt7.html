@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>はたらく経済学 ｜ Stage 7 解雇リスクと消費行動</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  background: #eef2f7;
+  color: #2d3748;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+header {
+  background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+  color: white;
+  padding: 16px 22px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+header .icon { font-size: 2em; }
+header h1 { font-size: 1.3em; font-weight: bold; }
+header p  { font-size: 0.82em; opacity: 0.85; margin-top: 3px; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.stage-badge {
+  background: #2b6cb0;
+  color: white;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 0.88em;
+  font-weight: bold;
+}
+.stage-title { font-size: 1.25em; font-weight: bold; color: #1a365d; }
+
+/* 設定パネル */
+.setting-bar {
+  background: #fff8e1;
+  border: 1px solid #f6e05e;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  font-size: 0.88em;
+  flex-wrap: wrap;
+}
+.setting-item { display: flex; align-items: center; gap: 6px; }
+.setting-key { color: #744210; font-weight: bold; }
+.setting-val { color: #c05621; font-weight: bold; font-size: 1.05em; }
+
+.scenario-box {
+  background: #ebf8ff;
+  border-left: 4px solid #3182ce;
+  padding: 13px 16px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 14px;
+  font-size: 0.9em;
+  line-height: 1.7;
+}
+
+.phase-label {
+  background: #e9d8fd;
+  border-left: 3px solid #805ad5;
+  padding: 7px 14px;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.88em;
+  font-weight: bold;
+  color: #553c9a;
+  margin-bottom: 12px;
+}
+
+.game-area {
+  display: grid;
+  grid-template-columns: 1fr 295px;
+  gap: 14px;
+  align-items: start;
+}
+canvas { border: 1px solid #cbd5e0; border-radius: 8px; background: white; display: block; width: 100%; }
+
+.controls {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+.ctrl-title {
+  font-size: 0.88em; font-weight: bold; color: #4a5568;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px; margin-bottom: 12px;
+}
+
+/* パラメータ表 */
+.param-table { width: 100%; margin-bottom: 14px; }
+.param-table tr td { font-size: 0.82em; padding: 3px 2px; }
+.param-table td:first-child { color: #718096; }
+.param-table td:last-child  { font-weight: bold; color: #2b6cb0; text-align: right; }
+.param-table .p-row td:last-child { color: #c53030; font-size: 1.05em; }
+
+/* スライダー */
+.slider-section { margin-bottom: 14px; }
+.slider-header  {
+  display: flex; justify-content: space-between;
+  font-size: 0.88em; font-weight: bold; margin-bottom: 5px;
+}
+.slider-lbl { color: #2d3748; }
+.slider-val { color: #805ad5; font-size: 1.05em; }
+input[type=range] { width: 100%; height: 6px; accent-color: #805ad5; cursor: pointer; }
+.slider-hint { font-size: 0.78em; color: #718096; margin-top: 4px; text-align: center;
+  background: #f7fafc; padding: 3px 8px; border-radius: 4px; }
+.slider-instruction {
+  background: linear-gradient(135deg, #fefcbf, #fef3c7);
+  border: 2px solid #f6ad55;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  font-size: 1.0em;
+  font-weight: bold;
+  color: #744210;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.nav-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.btn-home { background: #e2e8f0; color: #4a5568; }
+.btn-home:hover { background: #cbd5e0; }
+
+/* 消費サマリー */
+.cons-summary { margin-bottom: 12px; }
+.cons-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 8px; border-radius: 4px; margin-bottom: 3px;
+  font-size: 0.83em;
+}
+.cons-row.c1  { background: #ebf8ff; }
+.cons-row.c2h { background: #f0fff4; }
+.cons-row.c2l { background: #fff5f5; }
+.cons-key { font-weight: bold; }
+.cons-key.c1  { color: #2b6cb0; }
+.cons-key.c2h { color: #276749; }
+.cons-key.c2l { color: #c53030; }
+.cons-amt { font-weight: bold; font-size: 1.05em; }
+
+/* 期待効用 */
+.eu-box {
+  background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 12px; text-align: center;
+}
+.eu-label { font-size: 0.75em; color: #718096; margin-bottom: 2px; }
+.eu-val   { font-size: 1.5em; font-weight: bold; color: #2d3748; line-height: 1.2; }
+.eu-pct   { font-size: 0.78em; color: #718096; margin-top: 2px; }
+.score-bar-wrap {
+  background: #e2e8f0; border-radius: 4px; height: 7px; margin: 6px 0 0; overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, #fc8181 0%, #f6ad55 50%, #68d391 100%);
+  border-radius: 4px; transition: width 0.22s ease;
+}
+
+.btn {
+  display: block; width: 100%; padding: 10px; border: none;
+  border-radius: 7px; font-size: 0.92em; font-weight: bold;
+  cursor: pointer; text-align: center; transition: background 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-success { background: #38a169; color: white; }
+.btn-success:hover { background: #2f855a; }
+.btn-success:disabled { background: #9ae6b4; cursor: default; }
+.btn-nav { background: #4a5568; color: white; margin-top: 10px; }
+.btn-nav:hover { background: #2d3748; }
+
+/* 解説パネル */
+.result-panel {
+  display: none; background: white; border-radius: 10px;
+  padding: 20px; margin-top: 14px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  border-top: 3px solid #38a169;
+}
+.result-panel.show { display: block; }
+.result-panel h3 { font-size: 1.0em; color: #1a365d; margin-bottom: 12px; }
+
+.grade-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.grade-badge { font-size: 1.4em; }
+.score-text  { font-size: 0.9em; color: #4a5568; }
+.score-num   { font-size: 1.2em; font-weight: bold; color: #2b6cb0; }
+
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 0.85em; margin: 10px 0; }
+.cmp-table th {
+  background: #ebf8ff; padding: 7px 10px;
+  border: 1px solid #bee3f8; text-align: center;
+}
+.cmp-table td { padding: 7px 10px; border: 1px solid #e2e8f0; text-align: center; }
+.cmp-table .opt { background: #f0fff4; font-weight: bold; color: #276749; }
+
+.math-box {
+  background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 12px 14px;
+  font-family: 'Courier New', 'Menlo', monospace;
+  font-size: 0.87em; line-height: 1.8; margin: 10px 0; color: #2d3748;
+}
+.hint-box {
+  background: #fffbeb; border: 1px solid #f6e05e; border-radius: 6px;
+  padding: 11px 13px; font-size: 0.87em; line-height: 1.65;
+  margin: 10px 0; color: #744210;
+}
+
+/* Phase 2 比較静学 */
+.phase2-section { display: none; margin-top: 20px; padding-top: 16px; border-top: 2px dashed #e2e8f0; }
+.phase2-section h4 { font-size: 1.0em; color: #553c9a; margin-bottom: 12px; }
+.cs-controls {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.cs-slider-wrap { flex: 1; min-width: 200px; }
+.cs-slider-header {
+  display: flex; justify-content: space-between; font-size: 0.88em;
+  font-weight: bold; margin-bottom: 5px;
+}
+input[type=range].purple { accent-color: #805ad5; }
+.cs-info-box {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.cs-kv {
+  background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 8px 14px; text-align: center; flex: 1; min-width: 120px;
+}
+.cs-kv .k { font-size: 0.75em; color: #718096; }
+.cs-kv .v { font-size: 1.1em; font-weight: bold; color: #553c9a; }
+
+.cs-note {
+  background: #faf5ff; border: 1px solid #d6bcfa; border-radius: 6px;
+  padding: 11px 13px; font-size: 0.87em; line-height: 1.65; color: #44337a; margin-top: 10px;
+}
+
+/* 最終画面 */
+.final-screen {
+  text-align: center; padding: 30px 20px;
+  background: white; border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.final-screen h2 { font-size: 1.4em; color: #1a365d; margin-bottom: 4px; }
+.score-circle {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; margin: 20px auto;
+  box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+}
+.score-circle .num  { font-size: 2.2em; font-weight: bold; line-height: 1; }
+.score-circle .unit { font-size: 0.75em; opacity: 0.85; }
+.final-msg { font-size: 1.05em; margin-bottom: 20px; }
+.final-tbl-wrap { max-width: 380px; margin: 0 auto 20px; }
+.tb-note {
+  background: #ebf8ff; border-radius: 8px; padding: 12px 16px;
+  font-size: 0.85em; color: #2c5282; max-width: 480px; margin: 0 auto 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="icon">📖</div>
+    <div>
+      <h1>はたらく経済学　〜ゲームで学ぶ労働経済学〜</h1>
+      <p>「解くことで学ぶ はじめての労働経済学」サポートゲーム　｜　Stage 7：解雇リスクと消費行動</p>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- メインゲーム -->
+  <!-- ============================================================ -->
+  <div class="screen active" id="screen-main">
+
+    <div class="stage-header">
+      <span class="stage-badge">Stage 7</span>
+      <span class="stage-title">解雇リスクと消費行動</span>
+    </div>
+
+    <!-- パラメータ一覧 -->
+    <div class="setting-bar">
+      <div class="setting-item">
+        <span class="setting-key">今期の収入 Y₁：</span>
+        <span class="setting-val">300万円</span>
+      </div>
+      <div class="setting-item">
+        <span class="setting-key">来期の収入（雇用継続時）Y₂ᴴ：</span>
+        <span class="setting-val">300万円</span>
+      </div>
+      <div class="setting-item">
+        <span class="setting-key">失業給付（解雇時）Y₂ᴸ：</span>
+        <span class="setting-val">60万円</span>
+      </div>
+      <div class="setting-item">
+        <span class="setting-key">解雇確率 p：</span>
+        <span class="setting-val" style="color:#c53030;">30%</span>
+      </div>
+    </div>
+
+    <div class="scenario-box">
+      😰 あなたは会社員。<strong>今期の年収は300万円</strong>ですが、会社の業績が悪く
+      <strong>30%の確率で来期に解雇される</strong>かもしれません。<br>
+      解雇されると来期は<strong>失業給付60万円</strong>のみ。雇用継続なら来期も300万円。<br>
+      利子率はゼロ（今期の貯蓄は来期にそのまま使える）、効用関数は <strong>u(c) = ln(c)</strong>。<br>
+      <strong>スライダーで今期の「貯蓄額」を決めて、期待効用を最大化しよう！</strong>
+    </div>
+
+    <div class="phase-label">⚙️ Phase 1：解雇確率 p = 0.3 のとき、いくら貯蓄するのが最適？</div>
+
+    <div class="game-area">
+      <canvas id="cv-main" width="550" height="390"></canvas>
+
+      <div class="controls">
+        <div class="ctrl-title">📊 パラメータと選択</div>
+
+        <table class="param-table">
+          <tr><td>今期の収入（Y₁）</td><td>300万円</td></tr>
+          <tr><td>来期（雇用継続）</td><td>300万円</td></tr>
+          <tr class="p-row"><td>来期（解雇 p=30%）</td><td>60万円</td></tr>
+        </table>
+
+        <div class="slider-section">
+          <div class="slider-instruction">
+            👆 スライダーを動かして<br>今期の「貯蓄額」を決めよう！
+          </div>
+          <div class="slider-header">
+            <span class="slider-lbl">💰 貯蓄額 s</span>
+            <span class="slider-val" id="sval">0 万円</span>
+          </div>
+          <input type="range" id="slider-main" min="0" max="150" value="0"
+                 oninput="updateGame()">
+          <div class="slider-hint">← 0万円（貯蓄なし）　期待効用を最大にする点を探そう　150万円（貯蓄多め）→</div>
+        </div>
+
+        <div class="cons-summary">
+          <div class="cons-row c1">
+            <span class="cons-key c1">今期消費 c₁</span>
+            <span class="cons-amt" id="c1v">300 万円</span>
+          </div>
+          <div class="cons-row c2h">
+            <span class="cons-key c2h">来期（雇用継続）c₂ᴴ</span>
+            <span class="cons-amt" id="c2hv">300 万円</span>
+          </div>
+          <div class="cons-row c2l">
+            <span class="cons-key c2l">来期（解雇時）c₂ᴸ</span>
+            <span class="cons-amt" id="c2lv">60 万円</span>
+          </div>
+        </div>
+
+        <div class="eu-box">
+          <div class="eu-label">期待効用　E[u] = ln(c₁) + (1−p)ln(c₂ᴴ) + p·ln(c₂ᴸ)</div>
+          <div class="eu-val" id="euval">10.925</div>
+          <div class="eu-pct" id="eupct">最適の 73.0 %</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill" id="eubar" style="width:73%"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-success" id="btn-main" onclick="submitGame()">
+          ✅ この貯蓄額で決定！
+        </button>
+      </div>
+    </div>
+
+    <!-- 解説パネル -->
+    <div class="result-panel" id="result-panel">
+      <h3>📝 Stage 7 結果 ＆ 解説</h3>
+      <div id="result-body"></div>
+
+      <!-- Phase 2: 比較静学 -->
+      <div class="phase2-section" id="phase2-section">
+        <h4>📊 Phase 2 比較静学：解雇確率が変わると最適貯蓄はどう変わる？</h4>
+        <div class="cs-controls">
+          <div class="cs-slider-wrap">
+            <div class="cs-slider-header">
+              <span>🎲 解雇確率</span>
+              <span style="color:#805ad5; font-size:1.05em;" id="cs-p-lbl">30 %</span>
+            </div>
+            <input type="range" class="purple" id="cs-slider" min="0" max="100" value="30"
+                   oninput="updateCS()">
+          </div>
+        </div>
+        <div class="cs-info-box">
+          <div class="cs-kv">
+            <div class="k">解雇確率 p</div>
+            <div class="v" id="cs-p-val">0.30</div>
+          </div>
+          <div class="cs-kv">
+            <div class="k">最適貯蓄 s*</div>
+            <div class="v" id="cs-s-val">66 万円</div>
+          </div>
+          <div class="cs-kv">
+            <div class="k">今期消費 c₁*</div>
+            <div class="v" id="cs-c1-val">234 万円</div>
+          </div>
+          <div class="cs-kv">
+            <div class="k">解雇時消費 c₂ᴸ*</div>
+            <div class="v" id="cs-c2l-val">126 万円</div>
+          </div>
+        </div>
+        <canvas id="cv-cs" width="760" height="280"></canvas>
+        <div class="cs-note">
+          💡 <strong>比較静学のポイント：</strong><br>
+          p = 0（解雇リスクなし）のとき、最適貯蓄は <strong>0円</strong>（消費の完全平準化）。<br>
+          p が大きくなるほど、「解雇時の消費の落ち込み」を防ぐための
+          <strong>予備的貯蓄（precautionary saving）</strong>が増えます。<br>
+          これは効用関数の<strong>凹性</strong>（限界効用逓減）から来るものです：
+          「消費が少ない状態での限界効用は高い」ため、最悪のシナリオへの備えに価値があります。
+        </div>
+        <button class="btn btn-nav" onclick="goFinal()">最終結果を見る →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 最終スコア画面 -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-final">
+    <div class="final-screen">
+      <h2>🎉 Stage 7 クリア！</h2>
+      <p style="color:#718096; font-size:0.9em; margin-top:4px;">解雇リスクと消費行動 修了</p>
+      <div class="score-circle">
+        <span class="num" id="final-num">0</span>
+        <span class="unit">点</span>
+      </div>
+      <p class="final-msg" id="final-msg"></p>
+      <div class="final-tbl-wrap">
+        <table class="cmp-table">
+          <tr><th>指標</th><th>あなたの選択</th><th class="opt">最適解 s*</th></tr>
+          <tr>
+            <td>貯蓄額</td>
+            <td id="ft-s">—</td>
+            <td class="opt" id="ft-os">—</td>
+          </tr>
+          <tr>
+            <td>今期消費 c₁</td>
+            <td id="ft-c1">—</td>
+            <td class="opt" id="ft-oc1">—</td>
+          </tr>
+          <tr>
+            <td>解雇時消費 c₂ᴸ</td>
+            <td id="ft-c2l">—</td>
+            <td class="opt" id="ft-oc2l">—</td>
+          </tr>
+        </table>
+      </div>
+      <div class="tb-note">
+        📚 詳しい解説は「解くことで学ぶ はじめての労働経済学」<br>
+        Question 7（解雇リスクと消費行動・2期モデル）をご参照ください。
+      </div>
+      <button class="btn btn-success" style="max-width:280px; margin:0 auto;"
+              onclick="restart()">🔄 もう一度プレイする</button>
+      <div class="nav-row">
+        <a class="btn btn-home" href="index.html" style="text-decoration:none; padding:10px 20px; border-radius:8px; font-size:0.92em; font-weight:bold;">
+          🏠 目次へ戻る
+        </a>
+        <span class="btn" style="background:#e2e8f0; color:#a0aec0; padding:10px 20px; border-radius:8px; font-size:0.92em; font-weight:bold; cursor:default;">
+          次のステージは準備中…
+        </span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// パラメータ（万円単位）
+// ============================================================
+const Y1  = 300;   // 今期の収入
+const Y2H = 300;   // 来期の収入（雇用継続時）
+const Y2L = 60;    // 来期の収入（解雇時：失業給付）
+const P0  = 0.3;   // Phase 1 の解雇確率
+
+// ============================================================
+// 数学関数
+// ============================================================
+// 期待効用 E[u] = ln(c1) + (1-p)*ln(c2H) + p*ln(c2L)
+function EU(s, p) {
+  const c1  = Y1 - s;
+  const c2h = Y2H + s;
+  const c2l = Y2L + s;
+  if (c1 <= 0 || c2h <= 0 || c2l <= 0) return -Infinity;
+  return Math.log(c1) + (1 - p) * Math.log(c2h) + p * Math.log(c2l);
+}
+
+// 一階条件 FOC: -1/(Y1-s) + (1-p)/(Y2H+s) + p/(Y2L+s) = 0
+function FOC(s, p) {
+  return -1 / (Y1 - s) + (1 - p) / (Y2H + s) + p / (Y2L + s);
+}
+
+// 最適貯蓄（数値解：二分法）
+function optS(p) {
+  if (p < 1e-9) return 0;
+  if (FOC(0.001, p) <= 0) return 0;   // コーナー解
+  let lo = 0.001, hi = Y1 - 0.5;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    FOC(mid, p) > 0 ? lo = mid : hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// ============================================================
+// スコア計算
+// ============================================================
+const OPT_S  = optS(P0);                  // ≈ 66.5万円
+const OPT_EU = EU(OPT_S, P0);
+// 最悪ケース EU（s=0 と s=150 のうち低い方）
+const EU_WORST = Math.min(EU(0, P0), EU(150, P0));
+
+function calcScore(s) {
+  const eu = EU(s, P0);
+  return Math.max(0, Math.round(100 * (eu - EU_WORST) / (OPT_EU - EU_WORST)));
+}
+
+let playerS = 0;
+let gameSubmitted = false;
+
+// ============================================================
+// Phase 1 更新
+// ============================================================
+function updateGame() {
+  const s = parseInt(document.getElementById('slider-main').value);
+  playerS = s;
+
+  const c1  = Y1 - s;
+  const c2h = Y2H + s;
+  const c2l = Y2L + s;
+  const eu  = EU(s, P0);
+  const pct = Math.max(0, Math.min(100, (eu - EU_WORST) / (OPT_EU - EU_WORST) * 100));
+
+  document.getElementById('sval').textContent  = s + ' 万円';
+  document.getElementById('c1v').textContent   = c1  + ' 万円';
+  document.getElementById('c2hv').textContent  = c2h + ' 万円';
+  document.getElementById('c2lv').textContent  = c2l + ' 万円';
+  document.getElementById('euval').textContent = eu.toFixed(4);
+  document.getElementById('eupct').textContent = '最適の ' + pct.toFixed(1) + ' %';
+  document.getElementById('eubar').style.width = pct + '%';
+
+  drawBarChart(s, P0, false);
+}
+
+// ============================================================
+// 回答確定
+// ============================================================
+function saveProgress(key, score) {
+  const storageKey = 'laborecon_' + key;
+  const prev = JSON.parse(localStorage.getItem(storageKey) || 'null');
+  const data = {
+    latest: score,
+    best: prev ? Math.max(prev.best, score) : score,
+    cleared: score >= 70,
+    lastPlayed: new Date().toISOString()
+  };
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function submitGame() {
+  gameSubmitted = true;
+  const score  = calcScore(playerS);
+  saveProgress('s7', score);
+  const optSv  = OPT_S;
+  const diff   = Math.abs(playerS - optSv);
+  const grade  = diff < 5  ? '🏆 ほぼ完璧！' :
+                 diff < 15 ? '⭐ とても惜しい！' :
+                 diff < 35 ? '👍 まあまあ！' : '💡 もう少し考えよう！';
+
+  const rp = document.getElementById('result-panel');
+  rp.classList.add('show');
+
+  document.getElementById('result-body').innerHTML = `
+    <div class="grade-row">
+      <span class="grade-badge">${grade.split(' ')[0]}</span>
+      <span class="score-text">${grade.replace(/^[^\s]+\s/, '')}　スコア：</span>
+      <span class="score-num">${score} 点</span>
+    </div>
+    <table class="cmp-table">
+      <tr><th></th><th>あなたの選択</th><th class="opt">最適解 s*</th></tr>
+      <tr><td>貯蓄額 s</td>
+          <td>${playerS}万円</td>
+          <td class="opt">${optSv.toFixed(1)}万円</td></tr>
+      <tr><td>今期消費 c₁</td>
+          <td>${Y1 - playerS}万円</td>
+          <td class="opt">${(Y1 - optSv).toFixed(1)}万円</td></tr>
+      <tr><td>来期消費（雇用継続）c₂ᴴ</td>
+          <td>${Y2H + playerS}万円</td>
+          <td class="opt">${(Y2H + optSv).toFixed(1)}万円</td></tr>
+      <tr><td>来期消費（解雇時）c₂ᴸ</td>
+          <td>${Y2L + playerS}万円</td>
+          <td class="opt">${(Y2L + optSv).toFixed(1)}万円</td></tr>
+      <tr><td>期待効用 E[u]</td>
+          <td>${EU(playerS, P0).toFixed(4)}</td>
+          <td class="opt">${OPT_EU.toFixed(4)}</td></tr>
+    </table>
+    <div class="math-box">
+📐 最適化問題（2期モデル・不確実性あり）
+
+　最大化：ln(c₁) + (1−p)·ln(c₂ᴴ) + p·ln(c₂ᴸ)
+
+　制約式：c₁  = Y₁ − s  = ${Y1} − s
+　　　　　c₂ᴴ = Y₂ᴴ + s = ${Y2H} + s
+　　　　　c₂ᴸ = Y₂ᴸ + s = ${Y2L} + s
+
+　一階条件（FOC，s について微分 = 0）：
+　　−1/(${Y1}−s) + (1−p)/(${Y2H}+s) + p/(${Y2L}+s) = 0
+
+　→ 閉形解は複雑なため数値計算：s* ≈ ${optSv.toFixed(1)} 万円
+    </div>
+    <div class="hint-box">
+      💡 <strong>なぜ貯蓄する？（予備的貯蓄のメカニズム）</strong><br>
+      解雇リスクがなければ Y₁ = Y₂ᴴ かつ r = 0 なので <strong>貯蓄は不要（s* = 0）</strong>。<br>
+      しかし解雇される可能性（p = 0.3）があると、「解雇された場合に c₂ᴸ が極端に低くなる」。<br>
+      効用関数 ln(c) は<strong>凹関数</strong>なので、消費が少ないときほど限界効用が高い。<br>
+      そのため「最悪のシナリオ」でも消費を確保することの価値が大きく、
+      あらかじめ貯蓄しておく動機（<strong>予備的貯蓄動機</strong>）が生まれます。
+    </div>`;
+
+  // Phase 2 を表示
+  document.getElementById('phase2-section').style.display = 'block';
+  updateCS();
+
+  drawBarChart(playerS, P0, true);
+
+  const btn = document.getElementById('btn-main');
+  btn.disabled = true;
+  btn.textContent = '✅ 回答済み';
+
+  // 最終画面用データ設定
+  document.getElementById('ft-s').textContent   = playerS + '万円';
+  document.getElementById('ft-os').textContent  = optSv.toFixed(1) + '万円';
+  document.getElementById('ft-c1').textContent  = (Y1 - playerS) + '万円';
+  document.getElementById('ft-oc1').textContent = (Y1 - optSv).toFixed(1) + '万円';
+  document.getElementById('ft-c2l').textContent = (Y2L + playerS) + '万円';
+  document.getElementById('ft-oc2l').textContent= (Y2L + optSv).toFixed(1) + '万円';
+  document.getElementById('final-num').textContent = score;
+  document.getElementById('final-msg').textContent =
+    score >= 90 ? '🏆 完璧！予備的貯蓄の概念を完全に理解しています！' :
+    score >= 75 ? '⭐ よくできました！もう一度挑戦して満点を目指そう。' :
+    score >= 50 ? '👍 まずまずです！解説を読んで再チャレンジ！' :
+                  '💡 解説をよく読んで、2期モデルを理解しよう！';
+}
+
+// ============================================================
+// Phase 2 比較静学 更新
+// ============================================================
+function updateCS() {
+  const p = parseInt(document.getElementById('cs-slider').value) / 100;
+  const s = optS(p);
+  const c1  = Y1 - s;
+  const c2l = Y2L + s;
+
+  document.getElementById('cs-p-lbl').textContent  = (p * 100).toFixed(0) + ' %';
+  document.getElementById('cs-p-val').textContent  = p.toFixed(2);
+  document.getElementById('cs-s-val').textContent  = s.toFixed(0) + ' 万円';
+  document.getElementById('cs-c1-val').textContent = c1.toFixed(0) + ' 万円';
+  document.getElementById('cs-c2l-val').textContent = c2l.toFixed(0) + ' 万円';
+
+  drawCSGraph(p);
+}
+
+// ============================================================
+// 棒グラフ描画（メインゲーム）
+// ============================================================
+function drawBarChart(s, p, showOpt) {
+  const cv = document.getElementById('cv-main');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const ml = 65, mr = 15, mt = 42, mb = 68;
+  const pw = W - ml - mr;
+  const ph = H - mt - mb;
+
+  const MAX_C = 420;   // 万円（Y軸上限）
+  const ty = c => mt + ph - Math.min(c, MAX_C) / MAX_C * ph;
+  const barH = c => Math.min(c, MAX_C) / MAX_C * ph;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // ---- グリッド ----
+  ctx.strokeStyle = '#f0f4f8';
+  ctx.lineWidth = 1;
+  for (let c = 0; c <= MAX_C; c += 60) {
+    ctx.beginPath();
+    ctx.moveTo(ml, ty(c)); ctx.lineTo(W - mr, ty(c));
+    ctx.stroke();
+  }
+
+  // ---- Y 軸 ----
+  ctx.strokeStyle = '#2d3748'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, mt - 5); ctx.lineTo(ml, mt + ph + 1);
+  ctx.stroke();
+
+  ctx.fillStyle = '#4a5568'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+  for (let c = 0; c <= MAX_C; c += 60) {
+    ctx.fillText(c + '万', ml - 4, ty(c) + 4);
+  }
+  ctx.save();
+  ctx.translate(12, mt + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.font = '11px sans-serif';
+  ctx.fillText('消費額（万円）', 0, 0);
+  ctx.restore();
+
+  // ---- バーの位置 ----
+  const BW  = 82;   // bar width
+  const xC1 = 82;   // c1 bar 左端（plot座標）
+  const DIV = 210;  // 区切り線
+  const xH  = 235;  // c2H 左端
+  const xL  = 360;  // c2L 左端
+
+  // canvas座標に変換
+  const cx = px => ml + px;
+
+  // ---- 参照水平線 ----
+  [[Y1, 'rgba(49,130,206,0.35)', `収入基準 ${Y1}万円`],
+   [Y2L, 'rgba(229,62,62,0.35)', `失業給付 ${Y2L}万円`]].forEach(([c, col, lbl]) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(ml, ty(c)); ctx.lineTo(W - mr, ty(c)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col.replace('0.35', '0.7');
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(lbl, ml + 4, ty(c) - 3);
+  });
+
+  // ---- 期間区切り線 ----
+  ctx.strokeStyle = '#cbd5e0'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(cx(DIV), mt - 12); ctx.lineTo(cx(DIV), mt + ph + 10);
+  ctx.stroke();
+
+  // ---- 期間ラベル ----
+  ctx.fillStyle = '#4a5568'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('今期（Period 1）',  cx(xC1 + BW / 2), mt - 20);
+  ctx.fillText('来期（Period 2）', cx((xH + xL + BW) / 2), mt - 20);
+
+  const c1  = Y1 - s;
+  const c2h = Y2H + s;
+  const c2l = Y2L + s;
+
+  // ---- 貯蓄の矢印（s > 0 のとき）----
+  if (s > 0) {
+    const arrowY = mt + ph * 0.35;
+    ctx.strokeStyle = '#805ad5'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx(xC1 + BW), arrowY);
+    ctx.lineTo(cx(xH), arrowY);
+    ctx.stroke(); ctx.setLineDash([]);
+    // 矢頭
+    ctx.fillStyle = '#805ad5';
+    ctx.beginPath();
+    ctx.moveTo(cx(xH), arrowY);
+    ctx.lineTo(cx(xH) - 8, arrowY - 5);
+    ctx.lineTo(cx(xH) - 8, arrowY + 5);
+    ctx.fill();
+    ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`貯蓄 s = ${s}万円`, cx((xC1 + BW + xH) / 2), arrowY - 8);
+  }
+
+  // ---- c1 バー ----
+  drawBar(ctx, cx(xC1), ty(c1), BW, barH(c1), '#4299e1', '#2b6cb0');
+  labelBar(ctx, cx(xC1 + BW / 2), ty(c1) - 6, `${c1}万`, '#2b6cb0');
+  ctx.fillStyle = '#4a5568'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('今期消費 c₁', cx(xC1 + BW / 2), mt + ph + 16);
+  ctx.fillText('（確実）',    cx(xC1 + BW / 2), mt + ph + 29);
+
+  // ---- c2H バー ----
+  drawBar(ctx, cx(xH), ty(c2h), BW, barH(c2h), '#68d391', '#276749');
+  labelBar(ctx, cx(xH + BW / 2), ty(c2h) - 6, `${c2h}万`, '#276749');
+  ctx.fillStyle = '#4a5568'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('来期消費 c₂ᴴ',         cx(xH + BW / 2), mt + ph + 16);
+  ctx.fillStyle = '#276749';
+  ctx.fillText(`雇用継続 (${((1-p)*100).toFixed(0)}%)`, cx(xH + BW / 2), mt + ph + 29);
+
+  // ---- c2L バー ----
+  drawBar(ctx, cx(xL), ty(c2l), BW, barH(c2l), '#fc8181', '#c53030');
+  labelBar(ctx, cx(xL + BW / 2), ty(c2l) - 6, `${c2l}万`, '#c53030');
+  ctx.fillStyle = '#4a5568'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('来期消費 c₂ᴸ',  cx(xL + BW / 2), mt + ph + 16);
+  ctx.fillStyle = '#c53030';
+  ctx.fillText(`解雇 (${(p*100).toFixed(0)}%)`, cx(xL + BW / 2), mt + ph + 29);
+
+  // ---- 期待消費 E[c₂] 横線 ----
+  const ec2 = (1 - p) * c2h + p * c2l;
+  ctx.strokeStyle = '#718096'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(cx(xH), ty(ec2)); ctx.lineTo(cx(xL + BW), ty(ec2));
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#718096'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`期待消費 E[c₂]=${ec2.toFixed(0)}万`, cx(xL + BW) - 2, ty(ec2) - 4);
+
+  // ---- 最適点ヒント（回答後）----
+  if (showOpt) {
+    const os = OPT_S;
+    const oc2l = Y2L + os;
+    ctx.strokeStyle = 'rgba(56,161,105,0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(ml, ty(oc2l)); ctx.lineTo(W - mr, ty(oc2l)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(56,161,105,0.75)'; ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`最適 c₂ᴸ* = ${oc2l.toFixed(0)}万 (s*=${os.toFixed(0)}万)`,
+                 W - mr - 4, ty(oc2l) - 4);
+  }
+
+  // ---- Jensen の不等式イラスト：E[c₂] > c₂ᴸ の差分ハイライト ----
+  if (c2l < ec2 - 5) {
+    ctx.strokeStyle = 'rgba(113,128,150,0.4)'; ctx.lineWidth = 1; ctx.setLineDash([2,2]);
+    ctx.beginPath();
+    ctx.moveTo(cx(xL + BW + 8), ty(c2l));
+    ctx.lineTo(cx(xL + BW + 8), ty(ec2));
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+function drawBar(ctx, x, y, w, h, fill, stroke) {
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = stroke; ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, w, h);
+}
+
+function labelBar(ctx, x, y, txt, col) {
+  ctx.fillStyle = col; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(txt, x, y);
+}
+
+// ============================================================
+// 比較静学グラフ描画
+// ============================================================
+function drawCSGraph(hiP) {
+  const cv = document.getElementById('cv-cs');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const ml = 60, mr = 20, mt = 22, mb = 45;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const MAX_S = 140;
+
+  const tx = p => ml + p * pw;
+  const ty = s => mt + ph - s / MAX_S * ph;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // グリッド
+  ctx.strokeStyle = '#f0f4f8'; ctx.lineWidth = 1;
+  for (let p = 0; p <= 1; p += 0.1) {
+    ctx.beginPath(); ctx.moveTo(tx(p), mt); ctx.lineTo(tx(p), mt + ph); ctx.stroke();
+  }
+  for (let s = 0; s <= MAX_S; s += 20) {
+    ctx.beginPath(); ctx.moveTo(ml, ty(s)); ctx.lineTo(ml + pw, ty(s)); ctx.stroke();
+  }
+
+  // 軸
+  ctx.strokeStyle = '#2d3748'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph + 1); ctx.lineTo(ml + pw + 1, mt + ph + 1);
+  ctx.stroke();
+
+  // X軸ラベル
+  ctx.fillStyle = '#4a5568'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  for (let p = 0; p <= 1; p += 0.1) {
+    const lbl = p === 0 ? '0' : p === 1 ? '1' : p.toFixed(1);
+    ctx.fillText(lbl, tx(p), mt + ph + 16);
+  }
+  ctx.fillText('解雇確率 p', ml + pw / 2, H - 4);
+
+  // Y軸ラベル
+  ctx.textAlign = 'right';
+  for (let s = 0; s <= MAX_S; s += 20) {
+    ctx.fillText(s + '万', ml - 4, ty(s) + 4);
+  }
+  ctx.save();
+  ctx.translate(12, mt + ph / 2);
+  ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+  ctx.fillText('最適貯蓄 s*（万円）', 0, 0);
+  ctx.restore();
+
+  // s*(p) 曲線
+  ctx.strokeStyle = '#3182ce'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  let first = true;
+  for (let p = 0; p <= 1; p += 0.005) {
+    const s = optS(p);
+    if (s > MAX_S * 1.05) { first = true; continue; }
+    if (first) { ctx.moveTo(tx(p), ty(s)); first = false; }
+    else ctx.lineTo(tx(p), ty(s));
+  }
+  ctx.stroke();
+
+  // 曲線ラベル
+  ctx.fillStyle = '#3182ce'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('最適貯蓄 s*(p) の曲線', tx(0.52), ty(optS(0.52)) - 10);
+
+  // s=0 の水平参照線
+  ctx.strokeStyle = 'rgba(113,128,150,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(ml, ty(0)); ctx.lineTo(ml + pw, ty(0)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#718096'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('s=0（貯蓄なし）', ml + 4, ty(0) - 4);
+
+  // Phase 1 の p=0.3 の点（常時表示）
+  const s0 = optS(P0);
+  ctx.strokeStyle = 'rgba(56,161,105,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(P0), mt + ph); ctx.lineTo(tx(P0), ty(s0));
+  ctx.moveTo(ml, ty(s0));      ctx.lineTo(tx(P0), ty(s0));
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#276749'; ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tx(P0), ty(s0), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#276749'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Phase1: p=0.3, s*=${s0.toFixed(0)}万`, tx(P0) + 7, ty(s0) - 6);
+
+  // 現在のハイライト点
+  const hs = optS(hiP);
+  ctx.strokeStyle = '#e53e3e'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(hiP), mt + ph); ctx.lineTo(tx(hiP), ty(hs));
+  ctx.moveTo(ml, ty(hs));       ctx.lineTo(tx(hiP), ty(hs));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle = '#e53e3e'; ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tx(hiP), ty(hs), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#c53030'; ctx.font = 'bold 11px sans-serif';
+  const lblAlign = hiP < 0.6 ? 'left' : 'right';
+  ctx.textAlign = lblAlign;
+  const lblX = tx(hiP) + (hiP < 0.6 ? 10 : -10);
+  ctx.fillText(`p=${hiP.toFixed(2)},  s*=${hs.toFixed(0)}万円`, lblX, ty(hs) - 8);
+
+  // 注釈
+  ctx.fillStyle = '#718096'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('安定雇用', tx(0), mt + ph + 30);
+  ctx.fillText('確実な解雇', tx(1), mt + ph + 30);
+}
+
+// ============================================================
+// ナビゲーション
+// ============================================================
+function goFinal() {
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-final').classList.add('active');
+}
+
+function restart() {
+  playerS = 0;
+  gameSubmitted = false;
+
+  document.getElementById('slider-main').value = 0;
+  document.getElementById('result-panel').classList.remove('show');
+  document.getElementById('phase2-section').style.display = 'none';
+
+  const btn = document.getElementById('btn-main');
+  btn.disabled = false;
+  btn.textContent = '✅ この貯蓄額で決定！';
+
+  document.getElementById('screen-final').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+  updateGame();
+}
+
+// ============================================================
+// 初期描画
+// ============================================================
+updateGame();
+</script>
+</body>
+</html>

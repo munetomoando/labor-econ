@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>はたらく経済学 ｜ Stage 1-2 消費・余暇モデル</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  background: #eef2f7;
+  color: #2d3748;
+  min-height: 100vh;
+}
+.container { max-width: 940px; margin: 0 auto; padding: 16px; }
+
+/* ヘッダー */
+header {
+  background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+  color: white;
+  padding: 16px 22px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+header .book-icon { font-size: 2em; }
+header h1 { font-size: 1.3em; font-weight: bold; }
+header p { font-size: 0.82em; opacity: 0.85; margin-top: 3px; }
+
+/* スクリーン切り替え */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ステージヘッダー */
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.stage-badge {
+  background: #2b6cb0;
+  color: white;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 0.88em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.stage-title { font-size: 1.25em; font-weight: bold; color: #1a365d; }
+
+/* シナリオボックス */
+.scenario-box {
+  background: #ebf8ff;
+  border-left: 4px solid #3182ce;
+  padding: 13px 16px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 16px;
+  font-size: 0.9em;
+  line-height: 1.7;
+}
+
+/* ゲームエリア */
+.game-area {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 14px;
+  align-items: start;
+}
+canvas {
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  background: white;
+  display: block;
+  width: 100%;
+}
+
+/* コントロールパネル */
+.controls {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+.controls-title {
+  font-size: 0.88em;
+  font-weight: bold;
+  color: #4a5568;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+/* パラメータ表示 */
+.params { margin-bottom: 14px; }
+.param-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px dashed #f0f0f0;
+  font-size: 0.83em;
+}
+.param-row:last-child { border-bottom: none; }
+.param-key { color: #718096; }
+.param-val { font-weight: bold; color: #2b6cb0; }
+.param-val.changed { color: #c53030; }
+
+/* スライダー */
+.slider-section { margin-bottom: 14px; }
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88em;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+.slider-label-left { color: #2d3748; }
+.slider-val { color: #e53e3e; font-size: 1.05em; }
+input[type=range] {
+  width: 100%;
+  height: 6px;
+  accent-color: #3182ce;
+  cursor: pointer;
+}
+.slider-hint { font-size: 0.78em; color: #718096; margin-top: 4px; text-align: center;
+  background: #f7fafc; padding: 3px 8px; border-radius: 4px; }
+.slider-instruction {
+  background: linear-gradient(135deg, #fefcbf, #fef3c7);
+  border: 2px solid #f6ad55;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  font-size: 1.0em;
+  font-weight: bold;
+  color: #744210;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.nav-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.btn-home { background: #e2e8f0; color: #4a5568; }
+.btn-home:hover { background: #cbd5e0; }
+
+/* 効用表示 */
+.utility-box {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.utility-label { font-size: 0.75em; color: #718096; margin-bottom: 2px; }
+.utility-val { font-size: 1.65em; font-weight: bold; color: #2d3748; line-height: 1.2; }
+.utility-pct { font-size: 0.78em; color: #718096; margin-top: 2px; }
+.score-bar-wrap {
+  background: #e2e8f0;
+  border-radius: 4px;
+  height: 7px;
+  margin: 6px 0 0;
+  overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, #fc8181 0%, #f6ad55 50%, #68d391 100%);
+  border-radius: 4px;
+  transition: width 0.25s ease;
+}
+
+/* 消費・労働小数値 */
+.sub-info {
+  font-size: 0.8em;
+  color: #718096;
+  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.sub-info span strong { color: #2d3748; }
+
+/* 決定ボタン */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.92em;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: #3182ce; color: white; }
+.btn-primary:hover { background: #2b6cb0; }
+.btn-success { background: #38a169; color: white; }
+.btn-success:hover { background: #2f855a; }
+.btn-success:disabled { background: #9ae6b4; cursor: default; }
+.btn-nav { background: #4a5568; color: white; margin-top: 8px; }
+.btn-nav:hover { background: #2d3748; }
+
+/* 解説パネル */
+.result-panel {
+  display: none;
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 14px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  border-top: 3px solid #38a169;
+}
+.result-panel.show { display: block; }
+.result-panel h3 { font-size: 1.0em; color: #1a365d; margin-bottom: 12px; }
+
+/* 比較テーブル */
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+  margin: 10px 0;
+}
+.cmp-table th {
+  background: #ebf8ff;
+  padding: 7px 10px;
+  border: 1px solid #bee3f8;
+  text-align: center;
+}
+.cmp-table td {
+  padding: 7px 10px;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+.cmp-table .opt { background: #f0fff4; font-weight: bold; color: #276749; }
+.cmp-table .change { background: #fefcbf; font-weight: bold; }
+
+/* 数式ボックス */
+.math-box {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-family: 'Courier New', 'Menlo', monospace;
+  font-size: 0.87em;
+  line-height: 1.7;
+  margin: 10px 0;
+  color: #2d3748;
+}
+
+/* ヒントボックス */
+.hint-box {
+  background: #fffbeb;
+  border: 1px solid #f6e05e;
+  border-radius: 6px;
+  padding: 11px 13px;
+  font-size: 0.87em;
+  line-height: 1.65;
+  margin: 10px 0;
+  color: #744210;
+}
+
+/* 得点表示 */
+.grade-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.grade-badge {
+  font-size: 1.3em;
+}
+.score-text { font-size: 0.9em; color: #4a5568; }
+.score-num { font-size: 1.2em; font-weight: bold; color: #2b6cb0; }
+
+/* 最終スコア画面 */
+.final-screen {
+  text-align: center;
+  padding: 30px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.final-screen h2 { font-size: 1.4em; color: #1a365d; margin-bottom: 6px; }
+.score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  margin: 20px auto;
+  box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+}
+.score-circle .num { font-size: 2.2em; font-weight: bold; line-height: 1; }
+.score-circle .unit { font-size: 0.75em; opacity: 0.85; }
+.final-msg { font-size: 1.05em; margin-bottom: 20px; }
+.final-table-wrap { max-width: 380px; margin: 0 auto 20px; }
+.textbook-note {
+  background: #ebf8ff;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.85em;
+  color: #2c5282;
+  max-width: 480px;
+  margin: 0 auto 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="book-icon">📖</div>
+    <div>
+      <h1>はたらく経済学　〜ゲームで学ぶ労働経済学〜</h1>
+      <p>「解くことで学ぶ はじめての労働経済学」サポートゲーム　｜　Stage 1–2：消費・余暇モデル</p>
+    </div>
+  </header>
+
+  <!-- ======================================================= -->
+  <!-- Stage 1 -->
+  <!-- ======================================================= -->
+  <div class="screen active" id="screen-s1">
+    <div class="stage-header">
+      <span class="stage-badge">Stage 1</span>
+      <span class="stage-title">今日、何時間働く？</span>
+    </div>
+
+    <div class="scenario-box">
+      🎓 都内の大学に通う1年生のあなた。夏休みにコンビニのアルバイトを始めることにしました。<br>
+      時給は <strong>1,500円</strong>、使える時間（睡眠・食事を除く）は <strong>16時間/日</strong>、<br>
+      親からのお小遣いは <strong>2,000円/日</strong>。<br>
+      <strong>スライダーを動かして「一番幸せになれる余暇時間」を探してみよう！</strong>
+    </div>
+
+    <div class="game-area">
+      <canvas id="canvas-s1" width="540" height="400"></canvas>
+
+      <div class="controls">
+        <div class="controls-title">📊 パラメータ</div>
+        <div class="params">
+          <div class="param-row">
+            <span class="param-key">時給（w）</span>
+            <span class="param-val">¥1,500/時間</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">利用可能時間（t）</span>
+            <span class="param-val">16時間</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">非労働収入（y）</span>
+            <span class="param-val">¥2,000/日</span>
+          </div>
+        </div>
+
+        <div class="slider-section">
+          <div class="slider-instruction">
+            👆 スライダーを左右に動かして<br>「一番幸せになれる余暇時間」を探そう！
+          </div>
+          <div class="slider-header">
+            <span class="slider-label-left">🏖️ 余暇時間（ℓ）</span>
+            <span class="slider-val" id="lval-s1">0.0 時間</span>
+          </div>
+          <input type="range" id="slider-s1" min="0" max="160" value="0"
+                 oninput="updateS1()">
+          <div class="slider-hint">← 余暇少なく（よく働く） ／ 余暇多く（よく遊ぶ） →</div>
+        </div>
+
+        <div class="utility-box">
+          <div class="utility-label">現在の効用　u = c × ℓ</div>
+          <div class="utility-val" id="uval-s1">96,000</div>
+          <div class="utility-pct" id="upct-s1">最大効用の 87.8 %</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill" id="ubar-s1" style="width:87%"></div>
+          </div>
+        </div>
+
+        <div class="sub-info">
+          <span>消費: <strong id="cval-s1">¥14,000</strong></span>
+          <span>労働: <strong id="hval-s1">8.0 時間</strong></span>
+        </div>
+
+        <button class="btn btn-success" id="btn-s1" onclick="submitS1()">
+          ✅ この選択で決定！
+        </button>
+      </div>
+    </div>
+
+    <div class="result-panel" id="result-s1">
+      <h3>📝 Stage 1 結果 ＆ 解説</h3>
+      <div id="result-body-s1"></div>
+      <button class="btn btn-nav" onclick="goS2()">次のステージへ →</button>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- Stage 2 -->
+  <!-- ======================================================= -->
+  <div class="screen" id="screen-s2">
+    <div class="stage-header">
+      <span class="stage-badge">Stage 2</span>
+      <span class="stage-title">時給が上がったら嬉しい？</span>
+    </div>
+
+    <div class="scenario-box">
+      📰 コンビニ業界が人手不足！ ライバル店との競争で、あなたのコンビニが時給を大幅引き上げ。<br>
+      時給が <strong>1,500円 → 2,500円</strong> に上がりました。<br>
+      <strong>働く時間はどう変わる？ Stage 1 と比べながら最適点を探してみよう！</strong>
+    </div>
+
+    <div class="game-area">
+      <canvas id="canvas-s2" width="540" height="400"></canvas>
+
+      <div class="controls">
+        <div class="controls-title">📊 パラメータ</div>
+        <div class="params">
+          <div class="param-row">
+            <span class="param-key">時給（w）</span>
+            <span class="param-val changed">¥2,500/時間 ↑</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">利用可能時間（t）</span>
+            <span class="param-val">16時間</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">非労働収入（y）</span>
+            <span class="param-val">¥2,000/日</span>
+          </div>
+        </div>
+
+        <div class="slider-section">
+          <div class="slider-instruction">
+            👆 スライダーを動かして最適点を探し、<br>Stage 1 との違いを確認しよう！
+          </div>
+          <div class="slider-header">
+            <span class="slider-label-left">🏖️ 余暇時間（ℓ）</span>
+            <span class="slider-val" id="lval-s2">0.0 時間</span>
+          </div>
+          <input type="range" id="slider-s2" min="0" max="160" value="0"
+                 oninput="updateS2()">
+          <div class="slider-hint">← 余暇少なく（よく働く） ／ 余暇多く（よく遊ぶ） →　※青点線＝Stage 1 最適</div>
+        </div>
+
+        <div class="utility-box">
+          <div class="utility-label">現在の効用　u = c × ℓ</div>
+          <div class="utility-val" id="uval-s2">160,000</div>
+          <div class="utility-pct" id="upct-s2">最大効用の 82.9 %</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill" id="ubar-s2" style="width:82%"></div>
+          </div>
+        </div>
+
+        <div class="sub-info">
+          <span>消費: <strong id="cval-s2">¥22,000</strong></span>
+          <span>労働: <strong id="hval-s2">8.0 時間</strong></span>
+        </div>
+
+        <button class="btn btn-success" id="btn-s2" onclick="submitS2()">
+          ✅ この選択で決定！
+        </button>
+      </div>
+    </div>
+
+    <div class="result-panel" id="result-s2">
+      <h3>📝 Stage 2 結果 ＆ 解説</h3>
+      <div id="result-body-s2"></div>
+      <button class="btn btn-nav" onclick="goFinal()">最終結果を見る →</button>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- 最終スコア -->
+  <!-- ======================================================= -->
+  <div class="screen" id="screen-final">
+    <div class="final-screen">
+      <h2>🎉 Stage 1・2 クリア！</h2>
+      <p style="color:#718096; font-size:0.9em; margin-top:4px;">消費・余暇モデル 修了</p>
+      <div class="score-circle">
+        <span class="num" id="final-num">0</span>
+        <span class="unit">点</span>
+      </div>
+      <p class="final-msg" id="final-msg">よく頑張りました！</p>
+      <div class="final-table-wrap">
+        <table class="cmp-table">
+          <tr><th>ステージ</th><th>スコア</th></tr>
+          <tr>
+            <td>Stage 1：最適な働き方</td>
+            <td id="fs1">—</td>
+          </tr>
+          <tr>
+            <td>Stage 2：時給変化の効果</td>
+            <td id="fs2">—</td>
+          </tr>
+          <tr>
+            <td><strong>合計（平均）</strong></td>
+            <td id="ftotal"><strong>—</strong></td>
+          </tr>
+        </table>
+      </div>
+      <div class="textbook-note">
+        📚 詳しい解説は「解くことで学ぶ はじめての労働経済学」<br>
+        Question 1・2（消費・余暇モデル）をご参照ください。
+      </div>
+      <button class="btn btn-primary" style="max-width:280px; margin:0 auto;"
+              onclick="restart()">🔄 もう一度プレイする</button>
+      <div class="nav-row">
+        <a class="btn btn-home" href="index.html" style="text-decoration:none; padding:10px 20px; border-radius:8px; font-size:0.92em; font-weight:bold;">
+          🏠 目次へ戻る
+        </a>
+        <a class="btn btn-primary" href="20260306_労働経済学ゲームSt3.html" style="text-decoration:none; padding:10px 20px; border-radius:8px; font-size:0.92em; font-weight:bold;">
+          ▶ 次の問題へ（Stage 3：分業と比較優位）
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// パラメータ
+// ============================================================
+const T  = 16;      // 利用可能時間（時間）
+const Y  = 2000;    // 非労働収入（円/日）
+const W1 = 1500;    // Stage 1 時給
+const W2 = 2500;    // Stage 2 時給
+
+// ℓ* = t/2 + y/(2w)
+function optL(w) { return Math.min(T/2 + Y/(2*w), T); }
+
+// 消費 c = w(t-ℓ) + y
+function cons(l, w) { return w * Math.max(0, T - l) + Y; }
+
+// 効用 u = c × ℓ
+function util(l, w) {
+  if (l <= 0) return 0;
+  return cons(l, w) * l;
+}
+
+const OL1 = optL(W1);  // ≈ 8.667
+const OL2 = optL(W2);  // ≈ 8.4
+const OU1 = util(OL1, W1);
+const OU2 = util(OL2, W2);
+
+let pL1 = 0, pL2 = 0;
+let sc1 = 0, sc2 = 0;
+
+// ============================================================
+// Stage 1 更新
+// ============================================================
+function updateS1() {
+  const l = parseInt(document.getElementById('slider-s1').value) / 10;
+  pL1 = l;
+  const c = cons(l, W1);
+  const u = util(l, W1);
+  const h = Math.max(0, T - l);
+  const pct = Math.max(0, Math.min(100, u / OU1 * 100));
+
+  document.getElementById('lval-s1').textContent = l.toFixed(1) + ' 時間';
+  document.getElementById('cval-s1').textContent = '¥' + fmt(c);
+  document.getElementById('hval-s1').textContent = h.toFixed(1) + ' 時間';
+  document.getElementById('uval-s1').textContent = fmt(u);
+  document.getElementById('upct-s1').textContent = '最大効用の ' + pct.toFixed(1) + ' %';
+  document.getElementById('ubar-s1').style.width = pct + '%';
+  drawS1(l);
+}
+
+function submitS1() {
+  const u = util(pL1, W1);
+  sc1 = Math.round(u / OU1 * 100);
+  const diff = Math.abs(pL1 - OL1);
+  const grade = diff < 0.3 ? '🏆 ほぼ完璧！' :
+                diff < 1.0 ? '⭐ とても惜しい！' :
+                diff < 2.5 ? '👍 まあまあ！' : '💡 もう少し！';
+
+  document.getElementById('result-body-s1').innerHTML = `
+    <div class="grade-row">
+      <span class="grade-badge">${grade.split(' ')[0]}</span>
+      <span class="score-text">${grade.replace(/^[^\s]+\s/, '')}　スコア：</span>
+      <span class="score-num">${sc1} 点</span>
+    </div>
+    <table class="cmp-table">
+      <tr><th></th><th>あなたの選択</th><th class="opt">最適解 ℓ*</th></tr>
+      <tr>
+        <td>余暇時間</td>
+        <td>${pL1.toFixed(1)} 時間</td>
+        <td class="opt">${OL1.toFixed(2)} 時間</td>
+      </tr>
+      <tr>
+        <td>労働時間</td>
+        <td>${(T-pL1).toFixed(1)} 時間</td>
+        <td class="opt">${(T-OL1).toFixed(2)} 時間</td>
+      </tr>
+      <tr>
+        <td>消費額</td>
+        <td>¥${fmt(cons(pL1,W1))}</td>
+        <td class="opt">¥${fmt(cons(OL1,W1))}</td>
+      </tr>
+      <tr>
+        <td>効用 u</td>
+        <td>${fmt(util(pL1,W1))}</td>
+        <td class="opt">${fmt(OU1)}</td>
+      </tr>
+    </table>
+    <div class="math-box">
+📐 最適解の導出（u = c·ℓ を最大化）<br>
+　制約：c = w(t − ℓ) + y を代入<br>
+　目標：max<sub>ℓ</sub> [w(t−ℓ) + y] · ℓ<br>
+　一階条件：d/dℓ = w(t−2ℓ) + y = 0<br>
+　→ <strong>ℓ* = t/2 + y/(2w)</strong><br>
+　　= 16/2 + 2000/(2×1500) ≈ <strong>${OL1.toFixed(2)} 時間</strong>
+    </div>
+    <div class="hint-box">
+      💡 <strong>ポイント：</strong>最適な余暇時間は「利用可能時間の半分」に
+      「非労働収入で買える余暇 y/(2w)」を加えた値です。
+      お小遣い（y）が多いほど、少し多めに遊びたくなります。
+    </div>`;
+
+  drawS1(pL1, true);
+  document.getElementById('btn-s1').disabled = true;
+  document.getElementById('btn-s1').textContent = '✅ 回答済み';
+  document.getElementById('result-s1').classList.add('show');
+}
+
+// ============================================================
+// Stage 2 更新
+// ============================================================
+function updateS2() {
+  const l = parseInt(document.getElementById('slider-s2').value) / 10;
+  pL2 = l;
+  const c = cons(l, W2);
+  const u = util(l, W2);
+  const h = Math.max(0, T - l);
+  const pct = Math.max(0, Math.min(100, u / OU2 * 100));
+
+  document.getElementById('lval-s2').textContent = l.toFixed(1) + ' 時間';
+  document.getElementById('cval-s2').textContent = '¥' + fmt(c);
+  document.getElementById('hval-s2').textContent = h.toFixed(1) + ' 時間';
+  document.getElementById('uval-s2').textContent = fmt(u);
+  document.getElementById('upct-s2').textContent = '最大効用の ' + pct.toFixed(1) + ' %';
+  document.getElementById('ubar-s2').style.width = pct + '%';
+  drawS2(l);
+}
+
+function submitS2() {
+  const u = util(pL2, W2);
+  sc2 = Math.round(u / OU2 * 100);
+  const diff = Math.abs(pL2 - OL2);
+  const grade = diff < 0.3 ? '🏆 ほぼ完璧！' :
+                diff < 1.0 ? '⭐ とても惜しい！' :
+                diff < 2.5 ? '👍 まあまあ！' : '💡 もう少し！';
+
+  const dL = OL2 - OL1;
+  const dH = (T - OL2) - (T - OL1);
+
+  document.getElementById('result-body-s2').innerHTML = `
+    <div class="grade-row">
+      <span class="grade-badge">${grade.split(' ')[0]}</span>
+      <span class="score-text">${grade.replace(/^[^\s]+\s/, '')}　スコア：</span>
+      <span class="score-num">${sc2} 点</span>
+    </div>
+    <table class="cmp-table">
+      <tr><th></th><th>Stage1（¥1,500）</th><th>Stage2（¥2,500）</th><th class="change">変化</th></tr>
+      <tr>
+        <td>余暇 ℓ*</td>
+        <td>${OL1.toFixed(2)} 時間</td>
+        <td class="opt">${OL2.toFixed(2)} 時間</td>
+        <td class="change">${dL>0?'+':''}${dL.toFixed(2)} 時間</td>
+      </tr>
+      <tr>
+        <td>労働 h*</td>
+        <td>${(T-OL1).toFixed(2)} 時間</td>
+        <td class="opt">${(T-OL2).toFixed(2)} 時間</td>
+        <td class="change">${dH>0?'+':''}${dH.toFixed(2)} 時間</td>
+      </tr>
+      <tr>
+        <td>消費 c*</td>
+        <td>¥${fmt(cons(OL1,W1))}</td>
+        <td class="opt">¥${fmt(cons(OL2,W2))}</td>
+        <td class="change">大幅増</td>
+      </tr>
+    </table>
+    <div class="math-box">
+📐 比較静学：ℓ* = t/2 + y/(2w)<br>
+　w が大きくなると y/(2w) が<strong>小さくなる</strong><br>
+　→ 余暇が<strong>減少</strong> → 労働時間が<strong>増加</strong><br><br>
+　dℓ*/dw = −y/(2w²) = −2000/(2×2500²) ≈ −0.000160
+    </div>
+    <div class="hint-box">
+      🤔 <strong>直感と違った？</strong><br>
+      「時給が上がると働く時間が増える」のは、非労働収入 y &gt; 0 のとき。<br>
+      これは <strong>代替効果</strong>（余暇が相対的に高くなるので余暇を減らす）が
+      <strong>所得効果</strong>（豊かになるので余暇を増やしたい）を上回るからです。<br>
+      y = 0 なら、時給が変わっても最適余暇時間は変わりません（両効果が打ち消し合う）。
+    </div>`;
+
+  drawS2(pL2, true);
+  document.getElementById('btn-s2').disabled = true;
+  document.getElementById('btn-s2').textContent = '✅ 回答済み';
+  document.getElementById('result-s2').classList.add('show');
+}
+
+// ============================================================
+// Canvas 描画ユーティリティ
+// ============================================================
+function setupGraph(canvas) {
+  return {
+    W: canvas.width, H: canvas.height,
+    ml: 72, mr: 20, mt: 22, mb: 48
+  };
+}
+
+function makeScale(g, maxC) {
+  const pw = g.W - g.ml - g.mr;
+  const ph = g.H - g.mt - g.mb;
+  return {
+    pw, ph,
+    tx: l => g.ml + l / T * pw,
+    ty: c => g.mt + ph - c / maxC * ph
+  };
+}
+
+function drawAxes(ctx, g, s, maxC, yStep) {
+  const { ml, mr, mt, mb, W, H } = g;
+  const { pw, ph, tx, ty } = s;
+
+  // グリッド
+  ctx.strokeStyle = '#f0f4f8';
+  ctx.lineWidth = 1;
+  for (let l = 0; l <= T; l += 2) {
+    ctx.beginPath(); ctx.moveTo(tx(l), mt); ctx.lineTo(tx(l), mt+ph); ctx.stroke();
+  }
+  for (let c = 0; c <= maxC; c += yStep) {
+    ctx.beginPath(); ctx.moveTo(ml, ty(c)); ctx.lineTo(ml+pw, ty(c)); ctx.stroke();
+  }
+
+  // 軸線
+  ctx.strokeStyle = '#2d3748'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt+ph+1);
+  ctx.lineTo(ml+pw+1, mt+ph+1);
+  ctx.stroke();
+
+  // X 軸ラベル
+  ctx.fillStyle = '#4a5568'; ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  for (let l = 0; l <= T; l += 2) ctx.fillText(l, tx(l), mt+ph+16);
+  ctx.fillText('余暇時間 ℓ（時間）', ml+pw/2, H-4);
+
+  // Y 軸ラベル
+  ctx.textAlign = 'right';
+  for (let c = 0; c <= maxC; c += yStep) {
+    const lab = c >= 10000 ? (c/10000).toFixed(1)+'万' :
+                c >= 1000  ? (c/1000).toFixed(0)+'千' : String(c);
+    ctx.fillText(lab, ml-5, ty(c)+4);
+  }
+  ctx.save();
+  ctx.translate(12, mt+ph/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center';
+  ctx.fillText('消費額 c（円）', 0, 0);
+  ctx.restore();
+}
+
+function drawBudget(ctx, s, w, color, dash) {
+  const { tx, ty } = s;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  if (dash) ctx.setLineDash([5,4]);
+  ctx.beginPath();
+  ctx.moveTo(tx(0), ty(cons(0, w)));
+  ctx.lineTo(tx(T), ty(cons(T, w)));
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawIC(ctx, s, uLevel, maxC, color, dash, lw) {
+  const { tx, ty } = s;
+  ctx.strokeStyle = color; ctx.lineWidth = lw;
+  if (dash) ctx.setLineDash([4,3]);
+  ctx.beginPath();
+  let first = true;
+  for (let l = 0.05; l <= T; l += 0.05) {
+    const c = uLevel / l;
+    if (c > maxC * 1.08 || c < 0) { first = true; continue; }
+    if (first) { ctx.moveTo(tx(l), ty(c)); first = false; }
+    else ctx.lineTo(tx(l), ty(c));
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawPoint(ctx, s, l, w, color, r) {
+  const { tx, ty } = s;
+  const c = cons(l, w);
+  ctx.fillStyle = color; ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tx(l), ty(c), r, 0, Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  return { x: tx(l), y: ty(c) };
+}
+
+function drawDashedLines(ctx, g, s, l, w, color) {
+  const { ml, mt } = g;
+  const { pw, ph, tx, ty } = s;
+  const c = cons(l, w);
+  ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+  ctx.beginPath();
+  ctx.moveTo(tx(l), ty(c)); ctx.lineTo(tx(l), mt+ph);
+  ctx.moveTo(tx(l), ty(c)); ctx.lineTo(ml, ty(c));
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ============================================================
+// Stage 1 描画
+// ============================================================
+function drawS1(curL, showOpt = false) {
+  const canvas = document.getElementById('canvas-s1');
+  const ctx = canvas.getContext('2d');
+  const g = setupGraph(canvas);
+  const maxC = W1*T + Y + 2000;
+  const s = makeScale(g, maxC);
+
+  ctx.clearRect(0, 0, g.W, g.H);
+  drawAxes(ctx, g, s, maxC, 5000);
+
+  // 無差別曲線
+  const uLevels = [OU1*0.3, OU1*0.55, OU1*0.78, OU1];
+  uLevels.forEach((ul, i) => {
+    const isMax = i === uLevels.length - 1;
+    drawIC(ctx, s, ul, maxC,
+      isMax ? 'rgba(56,161,105,0.85)' : `rgba(237,137,54,${0.18+i*0.14})`,
+      !isMax, isMax ? 2 : 1);
+  });
+  // 無差別曲線ラベル
+  ctx.fillStyle = 'rgba(56,161,105,0.9)';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('最大無差別曲線', s.tx(0.5), s.ty(OU1/0.6)+2);
+
+  // 予算制約線
+  drawBudget(ctx, s, W1, '#3182ce', false);
+  ctx.fillStyle = '#3182ce'; ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('予算制約線 (w=¥1,500)', s.tx(0.3), s.ty(cons(0,W1))-7);
+
+  // 最適点
+  if (showOpt) {
+    drawDashedLines(ctx, g, s, OL1, W1, 'rgba(56,161,105,0.5)');
+    const op = drawPoint(ctx, s, OL1, W1, '#38a169', 8);
+    ctx.fillStyle = '#276749'; ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`最適点 ℓ*=${OL1.toFixed(2)}h`, op.x+10, op.y-6);
+  }
+
+  // 現在点
+  drawDashedLines(ctx, g, s, curL, W1, 'rgba(229,62,62,0.45)');
+  const cp = drawPoint(ctx, s, curL, W1, '#e53e3e', 7);
+  ctx.fillStyle = '#e53e3e'; ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = curL < 12 ? 'left' : 'right';
+  const label = `ℓ=${curL.toFixed(1)}h`;
+  ctx.fillText(label, cp.x + (curL<12?8:-8), cp.y-8);
+}
+
+// ============================================================
+// Stage 2 描画
+// ============================================================
+function drawS2(curL, showOpt = false) {
+  const canvas = document.getElementById('canvas-s2');
+  const ctx = canvas.getContext('2d');
+  const g = setupGraph(canvas);
+  const maxC = W2*T + Y + 4000;
+  const s = makeScale(g, maxC);
+
+  ctx.clearRect(0, 0, g.W, g.H);
+  drawAxes(ctx, g, s, maxC, 10000);
+
+  // 無差別曲線（Stage 2 最適値基準）
+  const uLevels = [OU2*0.3, OU2*0.55, OU2*0.78, OU2];
+  uLevels.forEach((ul, i) => {
+    const isMax = i === uLevels.length - 1;
+    drawIC(ctx, s, ul, maxC,
+      isMax ? 'rgba(56,161,105,0.85)' : `rgba(237,137,54,${0.18+i*0.14})`,
+      !isMax, isMax ? 2 : 1);
+  });
+
+  // Stage 1 予算制約線（薄く参照）
+  ctx.strokeStyle = 'rgba(49,130,206,0.35)'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([5,4]);
+  ctx.beginPath();
+  ctx.moveTo(s.tx(0), s.ty(cons(0,W1)));
+  ctx.lineTo(s.tx(T), s.ty(cons(T,W1)));
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(49,130,206,0.55)'; ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Stage1: w=¥1,500', s.tx(0.4), s.ty(cons(0,W1))-5);
+
+  // Stage 2 予算制約線
+  drawBudget(ctx, s, W2, '#c53030', false);
+  ctx.fillStyle = '#c53030'; ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Stage2: w=¥2,500', s.tx(0.4), s.ty(cons(0,W2))-7);
+
+  // Stage 1 最適点（参照）
+  ctx.fillStyle = 'rgba(49,130,206,0.5)'; ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(s.tx(OL1), s.ty(cons(OL1,W1)), 5, 0, Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(49,130,206,0.75)'; ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`S1最適 ℓ*=${OL1.toFixed(1)}h`, s.tx(OL1)+7, s.ty(cons(OL1,W1))-4);
+
+  // Stage 2 最適点
+  if (showOpt) {
+    drawDashedLines(ctx, g, s, OL2, W2, 'rgba(56,161,105,0.5)');
+    const op = drawPoint(ctx, s, OL2, W2, '#38a169', 8);
+    ctx.fillStyle = '#276749'; ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`最適点 ℓ*=${OL2.toFixed(2)}h`, op.x+10, op.y-6);
+  }
+
+  // 現在点
+  drawDashedLines(ctx, g, s, curL, W2, 'rgba(214,158,46,0.5)');
+  const cp = drawPoint(ctx, s, curL, W2, '#d69e2e', 7);
+  ctx.fillStyle = '#b7791f'; ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = curL < 12 ? 'left' : 'right';
+  ctx.fillText(`ℓ=${curL.toFixed(1)}h`, cp.x+(curL<12?8:-8), cp.y-8);
+}
+
+// ============================================================
+// ナビゲーション
+// ============================================================
+function goS2() {
+  document.getElementById('screen-s1').classList.remove('active');
+  document.getElementById('screen-s2').classList.add('active');
+  updateS2();
+}
+
+function saveProgress(key, score) {
+  const storageKey = 'laborecon_' + key;
+  const prev = JSON.parse(localStorage.getItem(storageKey) || 'null');
+  const data = {
+    latest: score,
+    best: prev ? Math.max(prev.best, score) : score,
+    cleared: score >= 70,
+    lastPlayed: new Date().toISOString()
+  };
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function goFinal() {
+  document.getElementById('screen-s2').classList.remove('active');
+  document.getElementById('screen-final').classList.add('active');
+  const total = Math.round((sc1 + sc2) / 2);
+  saveProgress('s1_2', total);
+  document.getElementById('final-num').textContent = total;
+  document.getElementById('fs1').textContent = sc1 + ' 点';
+  document.getElementById('fs2').textContent = sc2 + ' 点';
+  document.getElementById('ftotal').innerHTML = '<strong>' + total + ' 点</strong>';
+  document.getElementById('final-msg').textContent =
+    total >= 90 ? '🏆 完璧！経済学的センスが光っています！' :
+    total >= 75 ? '⭐ よくできました！もう一度挑戦して満点を目指そう。' :
+    total >= 55 ? '👍 まずまずです！解説を読んで再チャレンジ！' :
+                  '💡 解説をよく読んで、消費・余暇モデルを理解しよう！';
+}
+
+function restart() {
+  sc1 = 0; sc2 = 0; pL1 = 0; pL2 = 0;
+  ['slider-s1','slider-s2'].forEach(id =>
+    document.getElementById(id).value = 0);
+  ['result-s1','result-s2'].forEach(id =>
+    document.getElementById(id).classList.remove('show'));
+  ['btn-s1','btn-s2'].forEach(id => {
+    const b = document.getElementById(id);
+    b.disabled = false;
+    b.textContent = '✅ この選択で決定！';
+  });
+  document.getElementById('screen-final').classList.remove('active');
+  document.getElementById('screen-s2').classList.remove('active');
+  document.getElementById('screen-s1').classList.add('active');
+  updateS1(); updateS2();
+}
+
+// ============================================================
+// ユーティリティ
+// ============================================================
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+// ============================================================
+// 初期描画
+// ============================================================
+updateS1();
+updateS2();
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解くことで学ぶ はじめての労働経済学 — ゲームポータル</title>
+<style>
+/* ===== リセット & ベース ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+  background: #f0f4f8;
+  color: #2d3748;
+  min-height: 100vh;
+}
+
+/* ===== ヘッダー ===== */
+header {
+  background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+  color: white;
+  padding: 32px 24px 28px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.header-subtitle {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+header h1 {
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.header-author {
+  font-size: 0.9rem;
+  opacity: 0.75;
+  margin-bottom: 20px;
+}
+.header-desc {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ===== 進捗バー ===== */
+.progress-section {
+  max-width: 800px;
+  margin: 24px auto 0;
+  padding: 0 16px;
+}
+.progress-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.progress-label {
+  font-size: 0.85rem;
+  color: #718096;
+  white-space: nowrap;
+}
+.progress-bar-wrap {
+  flex: 1;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  height: 10px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38a169, #68d391);
+  border-radius: 9999px;
+  transition: width 0.6s ease;
+}
+.progress-count {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2d3748;
+  white-space: nowrap;
+}
+
+/* ===== メインコンテンツ ===== */
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ===== パートセクション ===== */
+.part-section {
+  margin-bottom: 32px;
+}
+.part-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.part-badge {
+  background: #2b6cb0;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.06em;
+}
+.part-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2d3748;
+}
+.part-range {
+  font-size: 0.8rem;
+  color: #718096;
+}
+
+/* ===== ゲームカード（プレイ可能） ===== */
+.game-card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  border-left: 5px solid #3182ce;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.game-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+.game-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.game-stage-badge {
+  background: #ebf4ff;
+  color: #2b6cb0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  margin-top: 2px;
+  letter-spacing: 0.05em;
+}
+.game-info {
+  flex: 1;
+}
+.game-q-label {
+  font-size: 0.78rem;
+  color: #718096;
+  margin-bottom: 2px;
+}
+.game-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a365d;
+  margin-bottom: 4px;
+}
+.game-desc {
+  font-size: 0.83rem;
+  color: #718096;
+  line-height: 1.5;
+}
+.game-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.game-scores {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.score-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+}
+.score-label {
+  font-size: 0.7rem;
+  color: #a0aec0;
+  margin-bottom: 2px;
+}
+.score-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2d3748;
+}
+.score-value.na {
+  font-size: 0.85rem;
+  color: #cbd5e0;
+}
+.cleared-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+.cleared-badge.cleared {
+  background: #f0fff4;
+  color: #276749;
+  border: 1px solid #9ae6b4;
+}
+.cleared-badge.not-cleared {
+  background: #f7fafc;
+  color: #a0aec0;
+  border: 1px solid #e2e8f0;
+}
+.play-btn {
+  background: linear-gradient(135deg, #3182ce, #2b6cb0);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: opacity 0.15s, transform 0.15s;
+  letter-spacing: 0.03em;
+}
+.play-btn:hover {
+  opacity: 0.88;
+  transform: scale(1.03);
+}
+
+/* ===== 準備中行 ===== */
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pending-row {
+  background: white;
+  border-radius: 10px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  border-left: 4px solid #e2e8f0;
+  opacity: 0.75;
+}
+.pending-q-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #a0aec0;
+  min-width: 32px;
+}
+.pending-title {
+  font-size: 0.88rem;
+  color: #718096;
+  flex: 1;
+}
+.pending-label {
+  font-size: 0.72rem;
+  background: #f7fafc;
+  color: #a0aec0;
+  border: 1px solid #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+/* ===== リセットボタン ===== */
+.footer-section {
+  text-align: center;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+.reset-btn {
+  background: none;
+  border: 1px solid #e2e8f0;
+  color: #a0aec0;
+  font-size: 0.8rem;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover {
+  border-color: #fc8181;
+  color: #e53e3e;
+  background: #fff5f5;
+}
+.footer-note {
+  font-size: 0.75rem;
+  color: #cbd5e0;
+  margin-top: 16px;
+}
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 480px) {
+  .game-card-bottom { flex-direction: column; align-items: flex-start; }
+  .play-btn { width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<header>
+  <div class="header-subtitle">教科書サポートサイト</div>
+  <h1>解くことで学ぶ<br>はじめての労働経済学</h1>
+  <div class="header-author">安藤至大 著</div>
+  <p class="header-desc">
+    ゲームを通じて労働経済学の考え方を体験しよう。<br>
+    各ステージをクリアして、労働市場のメカニズムを理解しよう！
+  </p>
+</header>
+
+<!-- 進捗バー -->
+<div class="progress-section">
+  <div class="progress-card">
+    <span class="progress-label">クリア進捗</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <span class="progress-count" id="progress-count">0 / 3 クリア</span>
+  </div>
+</div>
+
+<!-- メイン -->
+<main>
+
+  <!-- ===== Part I ===== -->
+  <div class="part-section">
+    <div class="part-header">
+      <span class="part-badge">Part I</span>
+      <span class="part-title">消費・余暇モデルで考える</span>
+      <span class="part-range">Q1–Q7</span>
+    </div>
+
+    <!-- Stage 1-2: Q1-Q2 ゲームカード -->
+    <div class="game-card" id="card-s1_2">
+      <div class="game-card-top">
+        <span class="game-stage-badge">Stage 1–2</span>
+        <div class="game-info">
+          <div class="game-q-label">Q1・Q2</div>
+          <div class="game-title">消費・余暇モデル</div>
+          <div class="game-desc">予算制約と無差別曲線を操作して最適な労働時間を見つけよう。賃金変化が労働供給に与える影響を体験する。</div>
+        </div>
+      </div>
+      <div class="game-card-bottom">
+        <div class="game-scores">
+          <div class="score-item">
+            <span class="score-label">最新スコア</span>
+            <span class="score-value" id="score-latest-s1_2"><span class="na">—</span></span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">最高スコア</span>
+            <span class="score-value" id="score-best-s1_2"><span class="na">—</span></span>
+          </div>
+          <div class="cleared-badge not-cleared" id="cleared-s1_2">
+            <span id="cleared-icon-s1_2">○</span>
+            <span id="cleared-text-s1_2">未クリア</span>
+          </div>
+        </div>
+        <a class="play-btn" href="20260305_労働経済学ゲームSt1-2.html" target="_blank">▶ プレイ</a>
+      </div>
+    </div>
+
+    <!-- Stage 3: Q3 ゲームカード -->
+    <div class="game-card" id="card-s3">
+      <div class="game-card-top">
+        <span class="game-stage-badge">Stage 3</span>
+        <div class="game-info">
+          <div class="game-q-label">Q3</div>
+          <div class="game-title">分業と比較優位</div>
+          <div class="game-desc">先輩と後輩の作業時間を割り当てて、チーム全体の成果を最大化しよう。比較優位の原理がなぜ機能するかを実感する。</div>
+        </div>
+      </div>
+      <div class="game-card-bottom">
+        <div class="game-scores">
+          <div class="score-item">
+            <span class="score-label">最新スコア</span>
+            <span class="score-value" id="score-latest-s3"><span class="na">—</span></span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">最高スコア</span>
+            <span class="score-value" id="score-best-s3"><span class="na">—</span></span>
+          </div>
+          <div class="cleared-badge not-cleared" id="cleared-s3">
+            <span id="cleared-icon-s3">○</span>
+            <span id="cleared-text-s3">未クリア</span>
+          </div>
+        </div>
+        <a class="play-btn" href="20260306_労働経済学ゲームSt3.html" target="_blank">▶ プレイ</a>
+      </div>
+    </div>
+
+    <!-- Q4–Q6: 準備中 -->
+    <div class="pending-list">
+      <div class="pending-row">
+        <span class="pending-q-num">Q4</span>
+        <span class="pending-title">労働供給曲線の形状（後方屈曲型）</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q5</span>
+        <span class="pending-title">人的資本投資と生涯賃金</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q6</span>
+        <span class="pending-title">非労働収入と余暇需要</span>
+        <span class="pending-label">準備中</span>
+      </div>
+    </div>
+
+    <!-- Stage 7: Q7 ゲームカード -->
+    <div class="game-card" id="card-s7" style="margin-top:12px;">
+      <div class="game-card-top">
+        <span class="game-stage-badge">Stage 7</span>
+        <div class="game-info">
+          <div class="game-q-label">Q7</div>
+          <div class="game-title">解雇リスクと予備的貯蓄</div>
+          <div class="game-desc">解雇される可能性がある世界で、第1期にいくら貯蓄すべきか？2期間モデルで最適な予備的貯蓄額を決定しよう。</div>
+        </div>
+      </div>
+      <div class="game-card-bottom">
+        <div class="game-scores">
+          <div class="score-item">
+            <span class="score-label">最新スコア</span>
+            <span class="score-value" id="score-latest-s7"><span class="na">—</span></span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">最高スコア</span>
+            <span class="score-value" id="score-best-s7"><span class="na">—</span></span>
+          </div>
+          <div class="cleared-badge not-cleared" id="cleared-s7">
+            <span id="cleared-icon-s7">○</span>
+            <span id="cleared-text-s7">未クリア</span>
+          </div>
+        </div>
+        <a class="play-btn" href="20260305_労働経済学ゲームSt7.html" target="_blank">▶ プレイ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Part II ===== -->
+  <div class="part-section">
+    <div class="part-header">
+      <span class="part-badge">Part II</span>
+      <span class="part-title">様々な現象を考える</span>
+      <span class="part-range">Q8–Q18</span>
+    </div>
+    <div class="pending-list">
+      <div class="pending-row">
+        <span class="pending-q-num">Q8</span>
+        <span class="pending-title">企業の採用決定と労働需要</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q9</span>
+        <span class="pending-title">均衡賃金の決定</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q10</span>
+        <span class="pending-title">最低賃金制度の効果</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q11</span>
+        <span class="pending-title">技術進歩とスキルプレミアム</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q12</span>
+        <span class="pending-title">労働市場の摩擦とサーチ理論</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q13</span>
+        <span class="pending-title">効率賃金と企業行動</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q14</span>
+        <span class="pending-title">年功賃金と長期雇用契約</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q15</span>
+        <span class="pending-title">非正規雇用と労働市場の二重構造</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q16</span>
+        <span class="pending-title">育児と女性の労働参加</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q17</span>
+        <span class="pending-title">労働組合の交渉力と賃金</span>
+        <span class="pending-label">準備中</span>
+      </div>
+      <div class="pending-row">
+        <span class="pending-q-num">Q18</span>
+        <span class="pending-title">外国人労働者と労働市場への影響</span>
+        <span class="pending-label">準備中</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Part III ===== -->
+  <div class="part-section">
+    <div class="part-header">
+      <span class="part-badge">Part III</span>
+      <span class="part-title">データで考える</span>
+      <span class="part-range">Q19</span>
+    </div>
+    <div class="pending-list">
+      <div class="pending-row">
+        <span class="pending-q-num">Q19</span>
+        <span class="pending-title">賃金データの読み方と回帰分析入門</span>
+        <span class="pending-label">準備中</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター -->
+  <div class="footer-section">
+    <button class="reset-btn" onclick="resetProgress()">🗑 進捗データをリセット</button>
+    <div class="footer-note">スコアはこのブラウザにのみ保存されます。</div>
+  </div>
+
+</main>
+
+<script>
+// =====================================================
+// localStorage キーとゲーム設定
+// =====================================================
+const GAMES = [
+  { key: 's1_2', total: 3 },
+  { key: 's3',   total: 3 },
+  { key: 's7',   total: 3 },
+];
+const TOTAL_GAMES = 3;
+
+// =====================================================
+// スコア読み込み・表示
+// =====================================================
+function loadScores() {
+  let cleared = 0;
+
+  ['s1_2', 's3', 's7'].forEach(key => {
+    const raw = localStorage.getItem('laborecon_' + key);
+    const data = raw ? JSON.parse(raw) : null;
+
+    const elLatest  = document.getElementById('score-latest-' + key);
+    const elBest    = document.getElementById('score-best-' + key);
+    const elCleared = document.getElementById('cleared-' + key);
+    const elIcon    = document.getElementById('cleared-icon-' + key);
+    const elText    = document.getElementById('cleared-text-' + key);
+
+    if (data) {
+      elLatest.innerHTML = '<strong>' + data.latest + '</strong> 点';
+      elBest.innerHTML   = '<strong>' + data.best   + '</strong> 点';
+
+      if (data.cleared) {
+        cleared++;
+        elCleared.className = 'cleared-badge cleared';
+        elIcon.textContent  = '✅';
+        elText.textContent  = 'クリア済み';
+      } else {
+        elCleared.className = 'cleared-badge not-cleared';
+        elIcon.textContent  = '○';
+        elText.textContent  = '未クリア';
+      }
+    } else {
+      elLatest.innerHTML = '<span class="na">—</span>';
+      elBest.innerHTML   = '<span class="na">—</span>';
+      elCleared.className = 'cleared-badge not-cleared';
+      elIcon.textContent  = '○';
+      elText.textContent  = '未クリア';
+    }
+  });
+
+  // 進捗バー更新
+  const pct = Math.round(cleared / TOTAL_GAMES * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-count').textContent = cleared + ' / ' + TOTAL_GAMES + ' クリア';
+}
+
+// =====================================================
+// リセット
+// =====================================================
+function resetProgress() {
+  if (!confirm('すべての進捗データ（スコア・クリア記録）をリセットしますか？')) return;
+  ['s1_2', 's3', 's7'].forEach(key => {
+    localStorage.removeItem('laborecon_' + key);
+  });
+  loadScores();
+}
+
+// =====================================================
+// Page Visibility API: ゲームタブから戻ったとき再読み込み
+// =====================================================
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    loadScores();
+  }
+});
+
+// =====================================================
+// 初期読み込み
+// =====================================================
+loadScores();
+</script>
+</body>
+</html>
